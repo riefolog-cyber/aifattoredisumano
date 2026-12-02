@@ -1,9 +1,9 @@
 import { ipcMain, dialog, Notification, type BrowserWindow } from "electron";
 import fs from "node:fs/promises";
 
-// Starter IPC handlers backing window.electronAPI (see preload.ts and
-// packages/web/src/web/lib/desktop.ts). Fully editable — change, remove, or add
-// handlers to fit the app; keep the preload methods and web types in sync.
+// Starter IPC handlers backing window.electronAPI (see preload.ts).
+// Fully editable — change, remove, or add handlers to fit the app; keep the
+// preload methods and any renderer types in sync.
 // openExternal and onDeepLink come from @runablehq/managed-auth (wired in
 // preload.ts), not from here.
 

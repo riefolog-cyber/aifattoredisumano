@@ -56,12 +56,29 @@ function createQuizSeed() {
   return Math.floor(Math.random() * 1_000_000_000) + 1;
 }
 
+/** localStorage può mancare (navigazione privata, cookie bloccati): il quiz funziona lo stesso. */
+function readStored(key: string) {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // nessuno storage disponibile: il seed resta in memoria per la sessione
+  }
+}
+
 function saveQuizSeed(seed: number) {
-  window.localStorage.setItem(STORAGE_KEYS.quizSeed, String(seed));
+  writeStored(STORAGE_KEYS.quizSeed, String(seed));
 }
 
 function readQuizSeed() {
-  const raw = window.localStorage.getItem(STORAGE_KEYS.quizSeed);
+  const raw = readStored(STORAGE_KEYS.quizSeed);
   const value = raw ? Number(raw) : Number.NaN;
   if (Number.isFinite(value) && value > 0) return value;
   const seed = createQuizSeed();
@@ -103,8 +120,8 @@ export function LabSection({
   // allineate alle nuove estrazioni: si azzerano una sola volta.
   useEffect(() => {
     const key = STORAGE_KEYS.quizVersion;
-    if (window.localStorage.getItem(key) === String(QUIZ_VERSION)) return;
-    window.localStorage.setItem(key, String(QUIZ_VERSION));
+    if (readStored(key) === String(QUIZ_VERSION)) return;
+    writeStored(key, String(QUIZ_VERSION));
     setProgress(emptyQuizProgress);
   }, [setProgress]);
 

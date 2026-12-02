@@ -852,10 +852,6 @@
   --amber: #8a5310;
   --green: var(--acid);
 }
-[data-theme="light"] .scenario-selector button {
-  background: #f2f0e5;
-  border-color: var(--line);
-}
 [data-theme="light"] .subject-grid button {
   background: #f7f5ec;
   border-color: var(--line);
@@ -871,13 +867,6 @@
 }
 [data-theme="light"] .subject-grid button.selected .subject-num {
   color: var(--acid);
-}
-[data-theme="light"] .scenario-selector button > span:first-child {
-  color: #7b8885;
-}
-[data-theme="light"] .scenario-selector button.selected {
-  background: var(--panel);
-  border-color: #b9c69a;
 }
 [data-theme="light"] .scenario-brief {
   background: var(--panel);
@@ -988,17 +977,6 @@
   }
   .compare-counter svg {
     display: block;
-  }
-  .scenario-selector {
-    gap: 3px;
-  }
-  .scenario-selector button {
-    padding: 15px 11px;
-    font-size: 10px;
-    gap: 7px;
-  }
-  .scenario-selector button > span:first-child {
-    font-size: 8px;
   }
   .scenario-status {
     display: none;

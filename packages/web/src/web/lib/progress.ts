@@ -32,7 +32,9 @@ export function parseProgressSnapshot(text: string): {
   } catch {
     throw new Error("Il file non è un JSON valido.");
   }
-  if (!data || typeof data !== "object") throw new Error("Formato non riconosciuto.");
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("Formato non riconosciuto.");
+  }
   const record = data as Record<string, unknown>;
   if (record.app !== "il-fattore-umano" || record.version !== 1) {
     throw new Error("Il file non è un backup dei progressi di questo sito.");

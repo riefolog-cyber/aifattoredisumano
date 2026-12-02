@@ -92,7 +92,7 @@ export function DocumentsSection({
   };
   const paperRef = useRef<HTMLElement>(null);
   const importRef = useRef<HTMLInputElement>(null);
-  const [progress, setProgress] = useState(0);
+  const progressBarRef = useRef<HTMLSpanElement>(null);
   const [hitParagraph, setHitParagraph] = useState<number | null>(null);
   const [progressStatus, setProgressStatus] = useState("");
   const [readingScale, setReadingScale] = useStored<number>(STORAGE_KEYS.readingScale, 100);
@@ -156,24 +156,29 @@ export function DocumentsSection({
   );
   const minutes = Math.max(1, Math.round(words / 180));
 
+  // La barra di avanzamento si aggiorna direttamente sul DOM: evita un
+  // re-render dell'intero articolo a ogni frame di scorrimento.
   useEffect(() => {
-    const update = () => {
-      const paper = paperRef.current;
-      if (!paper) return;
+    const paper = paperRef.current;
+    const bar = progressBarRef.current;
+    if (!paper || !bar) return;
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
       const total = paper.offsetHeight - window.innerHeight;
-      if (total <= 0) {
-        setProgress(1);
-        return;
-      }
-      const read = Math.min(Math.max(-paper.getBoundingClientRect().top, 0), total);
-      setProgress(read / total);
+      const read = total <= 0 ? 1 : Math.min(Math.max(-paper.getBoundingClientRect().top, 0), total) / total;
+      bar.style.width = `${Math.round(read * 100)}%`;
     };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(paint);
+    };
+    paint();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [safeDocIndex, safeSection]);
 
@@ -300,7 +305,7 @@ export function DocumentsSection({
                 <span>0{visibleIndices.indexOf(index) + 1}</span>
                 {item.title.replace(/^\d+\. /, "")}
                 {completed.includes(chapterKey(safeDocIndex, index)) && (
-                  <span className="read-dot" aria-label="Capitolo letto" />
+                  <span className="read-dot" role="img" aria-label="Capitolo letto" />
                 )}
               </button>
             );
@@ -402,7 +407,7 @@ export function DocumentsSection({
             </aside>
           )}
           <div className="reading-progress" aria-hidden="true">
-            <span style={{ width: `${Math.round(progress * 100)}%` }} />
+            <span ref={progressBarRef} />
           </div>
           {currentSection.paragraphs.map((paragraph, index) => {
             const figure =

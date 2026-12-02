@@ -25,7 +25,7 @@ import {
   type ChapterRef,
   type Tab,
 } from "../lib/site";
-import { applyTheme, initialTheme, type Theme } from "../lib/theme";
+import { applyTheme, initialTheme, readStoredTheme, type Theme } from "../lib/theme";
 import { useHashTab } from "../lib/use-hash-tab";
 import { useIdlePrefetch } from "../lib/use-idle-prefetch";
 import { usePageMeta } from "../lib/use-page-meta";
@@ -123,6 +123,17 @@ export default function LearningSite() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  // Tema allineato tra schede aperte: cambiandolo altrove si aggiorna anche qui.
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEYS.theme) return;
+      const next = readStoredTheme();
+      if (next) setTheme(next);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [setTheme]);
 
   // Il riferimento alla ricerca vale solo mentre si legge quel capitolo.
   useEffect(() => {

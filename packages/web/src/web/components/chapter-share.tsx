@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Download, Quote } from "lucide-react";
 import type { PathChapter } from "../data/path";
+import { downloadBlob } from "../lib/download";
 
 type ChapterShareProps = {
   chapter: PathChapter;
@@ -87,12 +88,10 @@ export function ChapterShare({ chapter }: ChapterShareProps) {
 
     canvas.toBlob((blob) => {
       if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `il-fattore-umano-tappa-${String(chapter.order).padStart(2, "0")}.png`;
-      link.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(
+        `il-fattore-umano-tappa-${String(chapter.order).padStart(2, "0")}.png`,
+        blob,
+      );
       setStatus("Card scaricata.");
     }, "image/png");
   };

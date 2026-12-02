@@ -607,99 +607,6 @@ a svg {
   margin-bottom: 30px;
   flex-wrap: wrap;
 }
-.concept-map-card {
-  display: grid;
-  grid-template-columns: minmax(240px, 360px) 1fr;
-  gap: 24px;
-  margin: 10px 0 26px;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(213, 248, 111, 0.08), rgba(213, 248, 111, 0) 55%), var(--panel);
-  text-decoration: none;
-  color: inherit;
-  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-}
-.concept-map-card:hover {
-  border-color: rgba(213, 248, 111, 0.45);
-  transform: translateY(-2px);
-  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.7);
-}
-.concept-map-shot {
-  position: relative;
-  display: block;
-  border-radius: 10px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #0e1417;
-  aspect-ratio: 16 / 10;
-}
-.concept-map-shot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.concept-map-badge {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  padding: 6px 9px;
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  font-weight: 600;
-  color: #0e1417;
-  background: var(--acid);
-  border-radius: 999px;
-}
-.concept-map-copy {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-}
-.concept-map-copy .eyebrow {
-  margin-bottom: 2px;
-}
-.concept-map-copy strong {
-  font-size: clamp(20px, 2.2vw, 28px);
-  line-height: 1.2;
-  font-weight: 600;
-  color: var(--ink);
-}
-.concept-map-copy > span:not(.eyebrow):not(.concept-map-action) {
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--muted);
-  max-width: 62ch;
-}
-.concept-map-action {
-  margin-top: 6px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--acid);
-}
-[data-theme="light"] .concept-map-card {
-  background: linear-gradient(135deg, rgba(95, 134, 7, 0.08), rgba(95, 134, 7, 0) 55%), #fff;
-  box-shadow: 0 10px 30px -24px rgba(30, 40, 30, 0.25);
-}
-[data-theme="light"] .concept-map-card:hover {
-  border-color: rgba(95, 134, 7, 0.45);
-  box-shadow: 0 18px 40px -28px rgba(30, 40, 30, 0.35);
-}
-@media (max-width: 800px) {
-  .concept-map-card {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .concept-map-shot {
-    aspect-ratio: 16 / 9;
-  }
-}
 .reader-layout {
   display: grid;
   grid-template-columns: 250px minmax(0, 1fr);
@@ -1019,14 +926,6 @@ a svg {
   color: #c5cdcb;
   margin-bottom: 17px;
 }
-.gloss-definition .gloss-warning {
-  margin: 20px 0 0;
-  font-size: 11px;
-  padding: 17px;
-  background: #222d28;
-  border-left: 2px solid #86945a;
-  color: #c2cba9;
-}
 .debate-layout {
   display: grid;
   grid-template-columns: 270px minmax(0, 1fr);
@@ -1054,9 +953,6 @@ a svg {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 5px;
-}
-.acid {
-  color: var(--acid);
 }
 .debate-panel > .eyebrow {
   margin-top: 22px;
@@ -3888,10 +3784,6 @@ body.classroom-open {
 [data-theme="light"] .chapter-row:hover > svg {
   color: var(--acid);
 }
-[data-theme="light"] .concept-map-badge {
-  background: #d5f86f;
-  color: #0e1417;
-}
 [data-theme="light"] .lab-teaser {
   color: #1e2a12;
   background: linear-gradient(150deg, #e9ffb5, #cfed67);
@@ -3972,11 +3864,6 @@ body.classroom-open {
 }
 [data-theme="light"] .gloss-definition > p {
   color: #3a4643;
-}
-[data-theme="light"] .gloss-definition .gloss-warning {
-  background: #f1efdf;
-  border-left-color: #a3ad6e;
-  color: #4f5537;
 }
 [data-theme="light"] .debate-progress-card {
   background:
@@ -4950,126 +4837,6 @@ mark.search-term {
   display: grid;
   gap: 14px;
 }
-.diagram-steps {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto 1fr;
-  align-items: stretch;
-  gap: 8px;
-}
-.diagram-step {
-  border: 1px solid #cfd3c2;
-  background: #fff;
-  padding: 12px 10px;
-  display: grid;
-  gap: 4px;
-  align-content: start;
-}
-.diagram-step span {
-  color: #5f8607;
-  font-size: 9px;
-  letter-spacing: 1px;
-}
-.diagram-step strong {
-  color: #33413c;
-  font-size: 13px;
-}
-.diagram-step small {
-  color: #5a655f;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.diagram-arrow {
-  align-self: center;
-  color: #5f8607;
-  font-size: 18px;
-}
-.diagram-shortcut {
-  border: 1px dashed #b9bda9;
-  padding: 10px 12px;
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  color: #5a655f;
-  font-size: 11px;
-  line-height: 1.6;
-}
-.diagram-shortcut strong {
-  color: #33413c;
-}
-.diagram-power {
-  display: grid;
-  grid-template-columns: 1fr 1.5fr 1fr;
-  grid-template-areas:
-    "calcolo core energia"
-    "dati core regole";
-  gap: 8px 14px;
-}
-.diagram-node {
-  border: 1px solid #cfd3c2;
-  background: #fff;
-  padding: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  color: #33413c;
-  font-size: 12px;
-}
-.diagram-core {
-  grid-area: core;
-  border: 2px solid #5f8607;
-  background: rgba(95, 134, 7, 0.08);
-  padding: 12px;
-  display: grid;
-  place-items: center;
-  gap: 2px;
-  text-align: center;
-}
-.diagram-core strong {
-  font-size: 13px;
-}
-.diagram-core small {
-  color: #5a655f;
-  font-size: 10px;
-}
-.diagram-note {
-  margin: 0;
-  color: #5a655f;
-  font-size: 11px;
-  line-height: 1.6;
-}
-.diagram-time {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.diagram-time-panel {
-  border: 1px solid #cfd3c2;
-  background: #fff;
-  padding: 12px;
-  display: grid;
-  gap: 8px;
-  align-content: start;
-}
-.diagram-kicker {
-  color: #5f8607;
-  font-size: 9px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-}
-.diagram-bars {
-  display: grid;
-  gap: 4px;
-}
-.diagram-bars span {
-  height: 6px;
-  background: #cfd8b7;
-}
-.diagram-time-panel small {
-  color: #5a655f;
-  font-size: 11px;
-  line-height: 1.5;
-}
 .diagram-timeline {
   display: flex;
   align-items: center;
@@ -5086,13 +4853,6 @@ mark.search-term {
   color: #5f8607;
   font-style: normal;
 }
-.concept-map-note {
-  display: block;
-  margin-top: 10px;
-  color: #5a655f;
-  font-size: 10px;
-  line-height: 1.6;
-}
 .reading-paper .paragraph-block > p {
   font-size: calc(17px * var(--reading-scale, 1));
 }
@@ -5103,22 +4863,12 @@ mark.search-term {
   font-size: calc(12px * var(--reading-scale, 1));
 }
 @media (max-width: 540px) {
-  .diagram-steps {
-    grid-template-columns: 1fr;
-  }
-  .diagram-arrow {
-    justify-self: center;
-    transform: rotate(90deg);
-  }
   .diagram-power {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
       "calcolo dati"
       "core core"
       "energia regole";
-  }
-  .diagram-time {
-    grid-template-columns: 1fr;
   }
   .reading-paper .paragraph-block > p {
     font-size: calc(16px * var(--reading-scale, 1));
@@ -5180,8 +4930,7 @@ mark.search-term {
   .quiz-actions,
   .lab-tabs,
   .home-aside,
-  .video-feature,
-  .concept-map-card {
+  .video-feature {
     display: none !important;
   }
   .home-main,

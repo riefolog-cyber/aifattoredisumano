@@ -111,7 +111,7 @@ export function SearchDialog({
             role="combobox"
             aria-label="Cerca nei documenti"
             aria-expanded={results.length > 0}
-            aria-controls="search-result-list"
+            aria-controls={results.length > 0 ? "search-result-list" : undefined}
             aria-autocomplete="list"
             aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
             value={query}

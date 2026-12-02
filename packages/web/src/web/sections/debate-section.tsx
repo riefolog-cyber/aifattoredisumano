@@ -291,14 +291,16 @@ export function DebateSection() {
           <div className="debate-backup">
             <span className="label">BACKUP</span>
             <div>
-              <button onClick={() => exportNotes("md")} aria-label="Esporta gli appunti in Markdown">
-                <Download size={14} /> .md
+              <button onClick={() => exportNotes("md")}>
+                <Download size={14} aria-hidden="true" />
+                <span className="sr-only">Esporta gli appunti in </span>.md
               </button>
-              <button onClick={() => exportNotes("json")} aria-label="Esporta gli appunti in JSON">
-                <Download size={14} /> .json
+              <button onClick={() => exportNotes("json")}>
+                <Download size={14} aria-hidden="true" />
+                <span className="sr-only">Esporta gli appunti in </span>.json
               </button>
-              <button onClick={() => fileRef.current?.click()} aria-label="Importa appunti da JSON">
-                <Upload size={14} /> Importa
+              <button onClick={() => fileRef.current?.click()} aria-label="Importa appunti da un file JSON">
+                <Upload size={14} aria-hidden="true" /> Importa
               </button>
             </div>
             <input

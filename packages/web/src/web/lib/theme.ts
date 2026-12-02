@@ -2,7 +2,7 @@ import { STORAGE_KEYS } from "./site";
 
 export type Theme = "dark" | "light";
 
-export function systemTheme(): Theme {
+function systemTheme(): Theme {
   if (typeof window === "undefined" || !window.matchMedia) return "dark";
   return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 }

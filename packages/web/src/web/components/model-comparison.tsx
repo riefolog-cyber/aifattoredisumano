@@ -71,7 +71,6 @@ export function ModelComparison() {
                 key={s.id}
                 className={scenarioIndex === i ? "selected" : ""}
                 aria-pressed={scenarioIndex === i}
-                aria-label={`${s.name}, scenario ${i + 1} di ${scenarios.length}${done ? ", completato" : ""}`}
                 onClick={() => switchScenario(i)}
               >
                 <span className="subject-num" aria-hidden="true">
@@ -81,9 +80,10 @@ export function ModelComparison() {
                   <strong>{s.name}</strong>
                   <small>{s.subject}</small>
                 </span>
-                <span className={`scenario-status ${done ? "done" : ""}`}>
+                <span className={`scenario-status ${done ? "done" : ""}`} aria-hidden="true">
                   {done ? <Check size={15} /> : <ArrowRight size={15} />}
                 </span>
+                  {done && <span className="sr-only">, completato</span>}
               </button>
             );
           })}

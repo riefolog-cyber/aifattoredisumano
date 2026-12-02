@@ -72,7 +72,14 @@ export function GlossarySection({ onRead }: GlossarySectionProps) {
           placeholder="Cerca un termine o un concetto…"
         />
       </label>
-      <div className="gloss-list" aria-live="polite">
+      <p className="sr-only" role="status" aria-live="polite">
+        {glossQuery.trim()
+          ? filteredGlossary.length === 1
+            ? "1 voce trovata"
+            : `${filteredGlossary.length} voci trovate`
+          : ""}
+      </p>
+      <div className="gloss-list">
         {filteredGlossary.map((entry, index) => (
           <div className="gloss-item" key={entry.term}>
             <button
@@ -101,7 +108,8 @@ export function GlossarySection({ onRead }: GlossarySectionProps) {
 }
 
 function GlossRefs({ term, onRead }: { term: string; onRead: (di: number, si: number) => void }) {
-  const refs = findChapters(term);
+  // La ricerca attraversa ogni paragrafo: si ricalcola solo quando cambia il termine.
+  const refs = useMemo(() => findChapters(term), [term]);
   if (refs.length === 0) return null;
   return (
     <div className="gloss-refs">

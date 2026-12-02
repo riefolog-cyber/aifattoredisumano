@@ -357,9 +357,9 @@ export function DocumentsSection({
               <button
                 onClick={() => adjustScale(-10)}
                 disabled={scale <= 90}
-                aria-label="Riduci il testo"
-              >
-                A−
+                >
+<span aria-hidden="true">A−</span>
+<span className="sr-only">Riduci il testo</span>
               </button>
               <span className="reading-scale" aria-live="polite">
                 {scale}%
@@ -367,9 +367,9 @@ export function DocumentsSection({
               <button
                 onClick={() => adjustScale(10)}
                 disabled={scale >= 130}
-                aria-label="Ingrandisci il testo"
-              >
-                A+
+                >
+<span aria-hidden="true">A+</span>
+<span className="sr-only">Ingrandisci il testo</span>
               </button>
             </div>
             <button
@@ -488,3 +488,4 @@ export function DocumentsSection({
     </main>
   );
 }
+

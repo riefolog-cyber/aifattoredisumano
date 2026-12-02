@@ -46,7 +46,7 @@ export const PAGE_TITLES: Record<Tab, string> = {
  * documents.json; la correzione editoriale del riferimento a Leone XIV è
  * documentata nella pagina Fonti.
  */
-export const HIDDEN_SECTIONS: ReadonlySet<string> = new Set(["0:5"]);
+const HIDDEN_SECTIONS: ReadonlySet<string> = new Set(["0:5"]);
 
 export function isSectionVisible(docIndex: number, sectionIndex: number) {
   return !HIDDEN_SECTIONS.has(`${docIndex}:${sectionIndex}`);

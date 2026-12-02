@@ -87,7 +87,7 @@
 }
 .subject-num {
   font: 22px monospace;
-  color: #5b6a6e;
+  color: #8a999c;
   line-height: 1;
 }
 .subject-grid button.selected .subject-num {
@@ -327,7 +327,7 @@
 .approach-index {
   font: 11px monospace;
   margin-left: auto;
-  color: #617173;
+  color: #8a999c;
 }
 .approach-role {
   font-size: 11px;
@@ -863,7 +863,7 @@
   background: #fff;
 }
 [data-theme="light"] .subject-grid .subject-num {
-  color: var(--muted);
+  color: #5e6c69;
 }
 [data-theme="light"] .subject-grid button.selected .subject-num {
   color: var(--acid);

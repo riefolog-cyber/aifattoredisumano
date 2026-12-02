@@ -23,6 +23,7 @@ import { QUIZ_SOURCES } from "../data/quiz-sources";
 import { QuizPortrait } from "../components/quiz-portrait";
 import { PageHeading } from "../components/page-heading";
 import { downloadText } from "../lib/download";
+import { readRaw, writeRaw } from "../lib/storage";
 import {
   QUIZ_SIZE,
   QUIZ_VERSION,
@@ -56,29 +57,12 @@ function createQuizSeed() {
   return Math.floor(Math.random() * 1_000_000_000) + 1;
 }
 
-/** localStorage può mancare (navigazione privata, cookie bloccati): il quiz funziona lo stesso. */
-function readStored(key: string) {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeStored(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // nessuno storage disponibile: il seed resta in memoria per la sessione
-  }
-}
-
 function saveQuizSeed(seed: number) {
-  writeStored(STORAGE_KEYS.quizSeed, String(seed));
+  writeRaw(STORAGE_KEYS.quizSeed, String(seed));
 }
 
 function readQuizSeed() {
-  const raw = readStored(STORAGE_KEYS.quizSeed);
+  const raw = readRaw(STORAGE_KEYS.quizSeed);
   const value = raw ? Number(raw) : Number.NaN;
   if (Number.isFinite(value) && value > 0) return value;
   const seed = createQuizSeed();
@@ -120,8 +104,8 @@ export function LabSection({
   // allineate alle nuove estrazioni: si azzerano una sola volta.
   useEffect(() => {
     const key = STORAGE_KEYS.quizVersion;
-    if (readStored(key) === String(QUIZ_VERSION)) return;
-    writeStored(key, String(QUIZ_VERSION));
+    if (readRaw(key) === String(QUIZ_VERSION)) return;
+    writeRaw(key, String(QUIZ_VERSION));
     setProgress(emptyQuizProgress);
   }, [setProgress]);
 

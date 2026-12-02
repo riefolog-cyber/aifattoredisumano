@@ -104,11 +104,10 @@ export function HomeSection({
           href={YOUTUBE_URL}
           target="_blank"
           rel="noreferrer noopener"
-          aria-label="Guarda il video su YouTube"
         >
           <img
             src={YOUTUBE_THUMB}
-            alt=""
+            alt="Guarda il video su YouTube"
             loading="lazy"
             decoding="async"
             onError={(event) => {

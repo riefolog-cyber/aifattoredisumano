@@ -190,7 +190,7 @@ export function ConceptMap({ onOpenChapter }: ConceptMapProps) {
                 className={`map-node ${active(node) ? "active" : ""}`}
                 role="button"
                 tabIndex={0}
-                aria-label={`Apri la tappa ${node.order}: ${node.shortTitle}`}
+                aria-label={`${String(node.order).padStart(2, "0")} ${node.tag.toLowerCase()} — Apri la tappa ${node.order}: ${node.shortTitle}`}
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={() => onOpenChapter(node.doc, node.section)}
                 onKeyDown={(event) => {
@@ -200,11 +200,11 @@ export function ConceptMap({ onOpenChapter }: ConceptMapProps) {
                   }
                 }}
               >
-                <circle cx={node.x} cy={node.y} r="30" />
-                <text x={node.x} y={node.y - 3} textAnchor="middle" className="map-num">
-                  0{node.order}
+                <circle cx={node.x} cy={node.y} r="30" aria-hidden="true" />
+                <text x={node.x} y={node.y - 3} textAnchor="middle" className="map-num" aria-hidden="true">
+                  0{node.order}{" "}
                 </text>
-                <text x={node.x} y={node.y + 16} textAnchor="middle" className="map-sub">
+                <text x={node.x} y={node.y + 16} textAnchor="middle" className="map-sub" aria-hidden="true">
                   {node.tag.toLowerCase()}
                 </text>
               </g>

@@ -637,7 +637,7 @@ a svg {
 .reader-sidebar > button > span,
 .debate-sidebar > button > span:first-child {
   font-family: monospace;
-  color: #758487;
+  color: #8b9a9c;
   font-size: 10px;
   flex-shrink: 0;
   margin-top: 3px;
@@ -4715,12 +4715,15 @@ mark.search-term {
 /* ============ Utility ============ */
 .sr-only {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   padding: 0;
   margin: -1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
@@ -4808,11 +4811,12 @@ mark.search-term {
   align-items: center;
   gap: 8px;
   margin-top: 16px;
-  color: #5a655f;
+  color: #4c5651;
   font-size: 9px;
 }
 .reading-tools .label {
-  letter-spacing: 1.2px;
+  color: inherit;
+ letter-spacing: 1.2px;
 }
 .reading-tools button {
   min-width: 30px;

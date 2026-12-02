@@ -180,7 +180,12 @@ export function TeachersSection({ onNavigate, onRead, onOpenLab, onStartQuiz }: 
             Quattro criteri, tre livelli. Usa la rubrica per il feedback e per l’autovalutazione;
             non è una griglia di voto automatico.
           </p>
-          <div className="rubric-scroll">
+          <div
+              className="rubric-scroll"
+              role="region"
+              aria-label="Rubrica di autovalutazione"
+              tabIndex={0}
+            >
             <table className="rubric-table">
               <caption>Criteri per il dibattito e l’argomentazione</caption>
               <thead>

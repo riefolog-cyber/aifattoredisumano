@@ -236,7 +236,7 @@ export default function LearningSite() {
 
   return (
     <div className="site-shell">
-      <div className="sr-only" role="status" aria-live="polite">
+      <div className="sr-only site-announcer" role="status" aria-live="polite">
         {announcement}
       </div>
 

@@ -253,7 +253,7 @@ test.describe("Il Fattore Umano", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Glossario", exact: true }).click();
     await expect(page.locator("#contenuto")).toBeFocused();
-    await expect(page.locator(".sr-only[role=\"status\"]")).toContainText(
+    await expect(page.locator(".site-announcer")).toContainText(
       "Sezione Glossario aperta.",
     );
   });
@@ -309,7 +309,7 @@ test.describe("Il Fattore Umano", () => {
     await page.goto("/");
     const map = page.locator(".native-map");
     await expect(map.locator(".map-node")).toHaveCount(6);
-    await map.getByRole("button", { name: "Potere" }).click();
+    await map.locator(".map-filters").getByRole("button", { name: "Potere", exact: true }).click();
     await expect(map.locator(".map-node.active")).toHaveCount(1);
     await map.getByRole("button", { name: /Apri la tappa 4/ }).click();
     await expect(page).toHaveURL(/#\/documenti\/2\/4$/);

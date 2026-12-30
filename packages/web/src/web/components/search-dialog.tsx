@@ -14,7 +14,6 @@ const SCOPES: { id: SearchScope; label: string }[] = [
   { id: "all", label: "Tutti" },
   { id: "document", label: "Documenti" },
   { id: "glossary", label: "Glossario" },
-  { id: "debate", label: "Dibattito" },
   { id: "lab", label: "Laboratorio" },
 ];
 
@@ -114,8 +113,6 @@ export function SearchDialog({
         return "Apri il capitolo";
       case "glossary":
         return "Apri la voce";
-      case "debate":
-        return "Apri la traccia";
       case "lab":
         return "Apri lo scenario";
     }
@@ -149,7 +146,7 @@ export function SearchDialog({
             aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Cerca in documenti, glossario, dibattito e laboratorio…"
+            placeholder="Cerca in documenti, glossario e laboratorio…"
           />
           <button onClick={onClose} aria-label="Chiudi ricerca">
             <X size={22} />
@@ -171,7 +168,7 @@ export function SearchDialog({
         <div className="search-results">
           {query.trim().length < 2 ? (
             <p className="empty-state">
-              Scrivi almeno due caratteri. Cerca un concetto, un termine del glossario, una traccia o uno scenario.
+              Scrivi almeno due caratteri. Cerca un concetto, un termine del glossario o uno scenario.
             </p>
           ) : (
             <>

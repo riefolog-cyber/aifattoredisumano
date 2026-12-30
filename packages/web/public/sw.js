@@ -1,6 +1,6 @@
 // Incrementare la versione quando cambiano asset non hashed (icone, og-image),
 // così l'installazione riparte e la cache vecchia viene eliminata.
-const CACHE_NAME = "fd-cache-v5";
+const CACHE_NAME = "fd-cache-v6";
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const withBase = (path) => `${BASE}${path}`;
 const CORE_ASSETS = [
@@ -62,7 +62,7 @@ self.addEventListener("fetch", (event) => {
   // Asset statici: cache-first con aggiornamento in background.
   if (
     url.pathname.startsWith(withBase("/assets/")) ||
-    /\.(css|js|mjs|woff2?|ttf|png|jpe?g|svg|ico|webmanifest)$/.test(url.pathname)
+    /\.(css|js|mjs|woff2?|ttf|png|jpe?g|webp|svg|ico|webmanifest)$/.test(url.pathname)
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {

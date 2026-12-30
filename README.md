@@ -9,7 +9,7 @@ Monorepo snello con un unico pacchetto attivo in `packages/web` (React 19, Vite 
 - `packages/web/src/web/styles/` — sistema di design token, layout, sezioni, lettore editoriale, dibattito, modalità aula e stampa
 - `packages/web/src/web/sections/` — sezioni principali del percorso (caricamento lazy per le viste secondarie)
 - `packages/web/src/web/components/` — componenti riutilizzabili, mappe, diagrammi interattivi e laboratorio di confronto
-- `packages/web/src/web/data/` — documenti originali, quiz, glossario, dibattiti e scenari di confronto
+- `packages/web/src/web/data/` — documenti originali, quiz, glossario e scenari di confronto
 - `packages/web/public/` — manifest PWA, service worker, icone, file `.docx` originali e mappa DigiMap autonoma
 
 ## Comandi

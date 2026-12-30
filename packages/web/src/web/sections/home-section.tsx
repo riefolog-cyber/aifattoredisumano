@@ -10,7 +10,6 @@ import {
   GraduationCap,
   ListChecks,
   Maximize2,
-  MessagesSquare,
   Play,
   TextQuote,
 } from "lucide-react";
@@ -47,6 +46,7 @@ export function HomeSection({
   onExportDiary,
 }: HomeSectionProps) {
   const [videoPlaying, setVideoPlaying] = useState(false);
+  const [thumbFailed, setThumbFailed] = useState(false);
   const [digiMapOpen, setDigiMapOpen] = useState(false);
   const nextChapter =
     CHAPTERS.find(([, , , doc, section]) => !completed.includes(chapterKey(doc, section))) ??
@@ -124,16 +124,25 @@ export function HomeSection({
               onClick={() => setVideoPlaying(true)}
               aria-label="Riproduci il video introduttivo in pagina"
             >
-              <img
-                src={YOUTUBE_THUMB}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                onError={(event) => {
-                  if (event.currentTarget.src !== YOUTUBE_THUMB_FALLBACK)
-                    event.currentTarget.src = YOUTUBE_THUMB_FALLBACK;
-                }}
-              />
+              {!thumbFailed ? (
+                <img
+                  src={YOUTUBE_THUMB}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onError={(event) => {
+                    if (event.currentTarget.src !== YOUTUBE_THUMB_FALLBACK) {
+                      event.currentTarget.src = YOUTUBE_THUMB_FALLBACK;
+                    } else {
+                      setThumbFailed(true);
+                    }
+                  }}
+                />
+              ) : (
+                <span className="video-poster-fallback" aria-hidden="true">
+                  <span className="video-poster-ring" />
+                </span>
+              )}
               <span className="video-play" aria-hidden="true">
                 <Play size={22} fill="currentColor" />
               </span>
@@ -163,7 +172,7 @@ export function HomeSection({
         <div className="section-heading">
           <div>
             <div className="eyebrow">DA DOVE COMINCIARE</div>
-            <h2>Il percorso in quattro mosse.</h2>
+            <h2>Il percorso in tre mosse.</h2>
           </div>
           <span className="small-muted"> CIRCA 6 ORE</span>
         </div>
@@ -202,17 +211,6 @@ export function HomeSection({
               </button>
             </div>
           </li>
-          <li>
-            <span className="percorso-num">04</span>
-            <MessagesSquare size={18} />
-            <div>
-              <strong>Discuti in aula</strong>
-              <p>Cinque tracce con guida in tre mosse: tesi, obiezione, domanda aperta.</p>
-              <button className="inline-link" onClick={() => onNavigate("Dibattito")}>
-                Vai ai dibattiti <ArrowUpRight size={13} />
-              </button>
-            </div>
-          </li>
         </ol>
       </section>
 
@@ -242,65 +240,13 @@ export function HomeSection({
           </div>
         </div>
         <div className="digimap-preview-box">
-          <svg
-            viewBox="0 0 560 330"
-            fill="none"
-            aria-hidden="true"
-            className="digimap-preview-svg"
-          >
-            <defs>
-              <pattern id="dm-grid" width="28" height="28" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" className="dm-dot" />
-              </pattern>
-            </defs>
-            <rect width="560" height="330" fill="url(#dm-grid)" />
-            <line x1="280" y1="165" x2="108" y2="78" className="dm-edge-main" />
-            <line x1="280" y1="165" x2="452" y2="82" className="dm-edge-main" />
-            <line x1="280" y1="165" x2="88" y2="196" className="dm-edge-main" />
-            <line x1="280" y1="165" x2="472" y2="192" className="dm-edge-main" />
-            <line x1="280" y1="165" x2="162" y2="274" className="dm-edge-main" />
-            <line x1="280" y1="165" x2="398" y2="272" className="dm-edge-main" />
-            <line x1="108" y1="78" x2="88" y2="196" className="dm-edge-sub" strokeDasharray="4 5" />
-            <line x1="452" y1="82" x2="472" y2="192" className="dm-edge-sub" strokeDasharray="4 5" />
-            <line x1="162" y1="274" x2="398" y2="272" className="dm-edge-sub" strokeDasharray="4 5" />
-
-            <circle cx="280" cy="165" r="56" className="dm-core-ring" />
-            <circle cx="280" cy="165" r="42" className="dm-core" />
-            <text x="280" y="162" textAnchor="middle" className="dm-core-text">
-              AUTONOMIA
-            </text>
-            <text x="280" y="177" textAnchor="middle" className="dm-core-sub">
-              del pensiero
-            </text>
-
-            {[
-              { x: 108, y: 78, l: "BUSSOLA" },
-              { x: 452, y: 82, l: "DELEGA" },
-              { x: 88, y: 196, l: "LINGUAGGIO" },
-              { x: 472, y: 192, l: "POTERE" },
-              { x: 162, y: 274, l: "TEMPO" },
-              { x: 398, y: 272, l: "DIALOGO" },
-            ].map((node) => (
-              <g key={node.l}>
-                <rect
-                  x={node.x - 52}
-                  y={node.y - 19}
-                  width="104"
-                  height="38"
-                  rx="10"
-                  className="dm-node"
-                />
-                <text
-                  x={node.x}
-                  y={node.y + 4}
-                  textAnchor="middle"
-                  className="dm-node-text"
-                >
-                  {node.l}
-                </text>
-              </g>
-            ))}
-          </svg>
+          <img
+            src={`${import.meta.env.BASE_URL}digimap-preview.webp`}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="digimap-preview-img"
+          />
           <button
             type="button"
             className="digimap-preview-btn"
@@ -401,7 +347,7 @@ export function HomeSection({
               <Download size={20} />
               <span>
                 <strong>Diario del percorso</strong>
-                <small>Esporta sintesi, quiz e appunti (.md)</small>
+                <small>Esporta tappe, quiz e laboratorio (.md)</small>
               </span>
               <ArrowUpRight size={17} />
             </button>
@@ -423,14 +369,6 @@ export function HomeSection({
             <span>Dodici concetti chiave con rimandi ai capitoli in cui compaiono.</span>
             <span className="home-link-go">
               Apri il lessico <ArrowUpRight size={15} />
-            </span>
-          </button>
-          <button onClick={() => onNavigate("Dibattito")}>
-            <MessagesSquare size={22} />
-            <strong>Dibattito</strong>
-            <span>Cinque tracce con guida d'aula in tre mosse e appunti privati.</span>
-            <span className="home-link-go">
-              Vai alle tracce <ArrowUpRight size={15} />
             </span>
           </button>
           <button onClick={() => onNavigate("Docenti")}>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { TAB_SLUGS, tabFromHash, type Tab } from "./site";
 
 /**
- * Sincronizza la scheda attiva con l'hash dell'URL (#/documenti, #/dibattito…)
+ * Sincronizza la scheda attiva con l'hash dell'URL (#/documenti, #/glossario…)
  * così i link diretti e i pulsanti avanti/indietro del browser funzionano.
  */
 export function useHashTab(fallback: Tab = "Percorso") {

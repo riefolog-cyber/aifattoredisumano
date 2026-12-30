@@ -28,8 +28,7 @@
     .focus-exit,
     .digimap-overlay,
     .projection-overlay,
-    .gloss-popover,
-    .classroom-stage {
+    .gloss-popover {
       display: none !important;
     }
 
@@ -133,58 +132,6 @@
 
     .sheet-deck,
     .sheet-footer {
-      font-size: 12px;
-      color: #444;
-    }
-
-    /* Classroom printable sheet */
-    .classroom-overlay {
-      position: static !important;
-      background: #fff !important;
-      padding: 0 !important;
-    }
-
-    .classroom-dialog {
-      border: 0 !important;
-      box-shadow: none !important;
-      padding: 0 !important;
-      background: #fff !important;
-      color: #111 !important;
-      max-height: none !important;
-    }
-
-    .classroom-top {
-      display: none !important;
-    }
-
-    .classroom-sheet {
-      display: grid !important;
-      gap: 14px;
-      color: #111 !important;
-    }
-
-    .classroom-sheet-label {
-      font: 600 11px monospace;
-      letter-spacing: 0.16em;
-      color: #476805;
-    }
-
-    .classroom-sheet-question {
-      font-family: Georgia, serif;
-      font-size: 20px;
-      line-height: 1.4;
-    }
-
-    .classroom-sheet-poles {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 10px 0;
-      border-block: 1px solid #ccc;
-      font-size: 13px;
-    }
-
-    .classroom-sheet-note {
       font-size: 12px;
       color: #444;
     }

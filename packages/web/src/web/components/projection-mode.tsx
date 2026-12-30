@@ -74,7 +74,7 @@ export function ProjectionMode({
             </span>
             <button
               type="button"
-              className="classroom-close"
+              className="projection-close"
               onClick={onClose}
               aria-label="Chiudi proiezione"
             >

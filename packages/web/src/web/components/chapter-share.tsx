@@ -1,21 +1,10 @@
 import { useState } from "react";
-import { ArrowUpRight, Download, MessagesSquare, Quote } from "lucide-react";
+import { Download, Quote } from "lucide-react";
 import type { PathChapter } from "../data/path";
 import { downloadBlob } from "../lib/download";
 
-const CHAPTER_TO_DEBATE: Record<number, number> = {
-  1: 0,
-  2: 1,
-  3: 2,
-  4: 3,
-  5: 4,
-  6: 4,
-};
-
 type ChapterShareProps = {
   chapter: PathChapter;
-  onQuoteToDebate?: (debateIndex: number, citation: string) => void;
-  onOpenDebate?: (debateIndex: number) => void;
 };
 
 const WIDTH = 1200;
@@ -42,10 +31,8 @@ function wrapLines(
   return lines;
 }
 
-export function ChapterShare({ chapter, onQuoteToDebate, onOpenDebate }: ChapterShareProps) {
+export function ChapterShare({ chapter }: ChapterShareProps) {
   const [status, setStatus] = useState("");
-  const [citedDebate, setCitedDebate] = useState<number | null>(null);
-  const debateIndex = CHAPTER_TO_DEBATE[chapter.order] ?? 0;
 
   const downloadCard = () => {
     const canvas = document.createElement("canvas");
@@ -134,14 +121,6 @@ export function ChapterShare({ chapter, onQuoteToDebate, onOpenDebate }: Chapter
     }
   };
 
-  const citeInDebate = () => {
-    if (!onQuoteToDebate) return;
-    const citation = `> «${chapter.quote}» (${chapter.quoteSource})`;
-    onQuoteToDebate(debateIndex, citation);
-    setCitedDebate(debateIndex);
-    setStatus("Citazione aggiunta agli appunti del dibattito.");
-  };
-
   return (
     <aside className="share-card" aria-label={`Condividi la tappa ${chapter.order}`}>
       <div className="share-quote">
@@ -156,19 +135,6 @@ export function ChapterShare({ chapter, onQuoteToDebate, onOpenDebate }: Chapter
         <button className="text-button" onClick={copyQuote}>
           Copia citazione
         </button>
-        {onQuoteToDebate && (
-          <button className="text-button" onClick={citeInDebate}>
-            <MessagesSquare size={15} /> Cita nel dibattito
-          </button>
-        )}
-        {citedDebate !== null && onOpenDebate && (
-          <button
-            className="text-button"
-            onClick={() => onOpenDebate(citedDebate)}
-          >
-            Apri dibattito <ArrowUpRight size={14} />
-          </button>
-        )}
         {status && <span role="status">{status}</span>}
       </div>
     </aside>

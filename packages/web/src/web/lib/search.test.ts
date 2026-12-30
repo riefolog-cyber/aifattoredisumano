@@ -108,7 +108,6 @@ describe("searchAll", () => {
   const input = {
     documents,
     glossary: [{ term: "Pensiero critico", meaning: "Capacità di valutare prove e ipotesi." }],
-    debates: [{ title: "Pensiero e delega", question: "Quando usare lo strumento?" }],
     scenarios: [
       {
         id: "math",
@@ -120,14 +119,13 @@ describe("searchAll", () => {
     ],
   };
 
-  it("ordina prima i documenti e poi glossario, dibattito e laboratorio", () => {
+  it("ordina prima i documenti e poi glossario e laboratorio", () => {
     const results = searchAll({ ...input, query: "pensiero" });
-    expect(results.map((item) => item.kind)).toEqual(["document", "glossary", "debate", "lab"]);
+    expect(results.map((item) => item.kind)).toEqual(["document", "glossary", "lab"]);
   });
 
   it("rispetta il filtro per ambito", () => {
     expect(searchAll({ ...input, query: "pensiero", scope: "glossary" })).toHaveLength(1);
-    expect(searchAll({ ...input, query: "pensiero", scope: "debate" })[0].kind).toBe("debate");
     expect(searchAll({ ...input, query: "pensiero", scope: "lab" })[0].kind).toBe("lab");
   });
 });

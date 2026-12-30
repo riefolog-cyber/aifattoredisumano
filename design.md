@@ -38,8 +38,7 @@ CSS modulare organizzato con `@layer base, layout, components, sections, utiliti
 - `home.css` — hero atmosferica, diagramma mente/circuito, manifesto, video, guida in 4 mosse, mappa nativa e percorso
 - `reader.css` — barra strumenti documenti, indice laterale, copertine capitolo, modalità lettura, diagrammi interattivi
 - `sections.css` — quiz e ritratto radar, glossario, pagina docenti, rubrica e fonti
-- `debate.css` — cursore di posizione, costruttore di mosse, sfide, assunti impliciti e taccuino Markdown
-- `classroom.css` — modalità aula a schermo intero con timer proiettabile e carte ruolo
+- `projection.css` — modalità proiezione LIM per capitoli e glossario
 - `print.css` — copertine di stampa, poster delle tappe, scheda studente e scheda d'aula
 
 ## Principi UX e Accessibilità

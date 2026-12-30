@@ -26,7 +26,7 @@ const modules = [
   {
     title: "Modulo 3 · Prendere posizione",
     time: "2 ore",
-    text: "Capitolo 6, una traccia di dibattito con la guida d'aula e l'autoverifica da 10 domande. Obiettivo: argomentare e autovalutarsi.",
+    text: "Capitolo 6, confronto in classe e l'autoverifica da 10 domande. Obiettivo: argomentare e autovalutarsi.",
   },
 ];
 
@@ -71,7 +71,7 @@ export function TeachersSection({ onNavigate, onRead, onOpenLab, onStartQuiz }: 
             <li>Distinguere l'uso di uno strumento dai suoi effetti sui processi cognitivi.</li>
             <li>Riconoscere delega eccessiva, omologazione del linguaggio e concentrazione del potere tecnologico.</li>
             <li>Praticare un uso consapevole dell'IA: tentativo autonomo, aiuto mirato, verifica senza supporto.</li>
-            <li>Argomentare una posizione in un dibattito regolato e valutarne le ragioni contrarie.</li>
+            <li>Argomentare una posizione nel confronto in classe e valutarne le ragioni contrarie.</li>
           </ul>
         </section>
         <section className="teachers-card">
@@ -110,12 +110,6 @@ export function TeachersSection({ onNavigate, onRead, onOpenLab, onStartQuiz }: 
                 L'autoverifica <ArrowUpRight size={13} />
               </button>{" "}
               (10 domande) va proposta alla fine: il riepilogo per aree indica che cosa riprendere.
-            </li>
-            <li>
-              <button className="inline-link" onClick={() => onNavigate("Dibattito")}>
-                I dibattiti <ArrowUpRight size={13} />
-              </button>{" "}
-              seguono la guida d'aula in tre mosse; gli appunti restano sul dispositivo dello studente.
             </li>
           </ul>
         </section>
@@ -196,7 +190,7 @@ export function TeachersSection({ onNavigate, onRead, onOpenLab, onStartQuiz }: 
               tabIndex={0}
             >
             <table className="rubric-table">
-              <caption>Criteri per il dibattito e l’argomentazione</caption>
+              <caption>Criteri per l’argomentazione e il confronto in classe</caption>
               <thead>
                 <tr>
                   <th scope="col">Criterio</th>

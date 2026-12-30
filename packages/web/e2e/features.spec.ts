@@ -35,17 +35,6 @@ test.describe("Nuove funzionalità", () => {
     await expect(page.locator(".gloss-definition")).toBeVisible();
   });
 
-  test("il dibattito mostra il confronto prima/dopo quando cambia posizione", async ({ page }) => {
-    await page.goto("/#/dibattito");
-    const slider = page.getByRole("slider", { name: "La mia posizione su questa traccia" });
-    await slider.focus();
-    await page.keyboard.press("ArrowRight");
-    await page.keyboard.press("ArrowLeft");
-    await expect(page.locator(".stance-delta")).toBeVisible();
-    await expect(page.locator(".stance-delta")).toContainText("Prima:");
-    await expect(page.locator(".stance-delta")).toContainText("Ora:");
-  });
-
   test("la modalità proiezione LIM funziona nei capitoli e nel glossario", async ({ page }) => {
     await page.goto("/#/documenti/2/2");
     await page.getByRole("button", { name: /Proietta in classe/ }).click();
@@ -81,7 +70,7 @@ test.describe("Nuove funzionalità", () => {
     }
   });
 
-  test("la ricerca globale trova voci del glossario, dibattiti e scenari del laboratorio", async ({
+  test("la ricerca globale trova voci del glossario e scenari del laboratorio", async ({
     page,
   }) => {
     await page.goto("/");
@@ -111,18 +100,6 @@ test.describe("Nuove funzionalità", () => {
     await expect(page.locator(".video-feature iframe")).toHaveAttribute(
       "src",
       /^https:\/\/www\.youtube-nocookie\.com\/embed\//,
-    );
-  });
-
-  test("cita nel dibattito aggiunge la citazione agli appunti", async ({ page }) => {
-    await page.goto("/#/documenti/2/2");
-    await page.getByRole("button", { name: /Cita nel dibattito/ }).click();
-    await expect(page.getByText("Citazione aggiunta agli appunti del dibattito.")).toBeVisible();
-    await page.getByRole("button", { name: /Apri dibattito/ }).click();
-    await expect(page).toHaveURL(/#\/dibattito$/);
-    await page.locator(".debate-notebook summary").click();
-    await expect(page.getByRole("textbox", { name: "Il tuo spazio di riflessione" })).toHaveValue(
-      /costante delega del ragionamento/,
     );
   });
 

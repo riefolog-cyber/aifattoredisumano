@@ -1,8 +1,6 @@
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import content from "../data/documents.json";
 import { scenarios as comparisonScenarios } from "../data/comparisons";
-import { debateChallenges } from "../data/debate-challenges";
-import { debateStances } from "../data/debate-stances";
 import { ScrollTop } from "../components/scroll-top";
 import { SearchDialog } from "../components/search-dialog";
 import { SiteFooter } from "../components/site-footer";
@@ -45,9 +43,6 @@ const LabSection = lazy(() =>
 );
 const GlossarySection = lazy(() =>
   import("../sections/glossary-section").then((m) => ({ default: m.GlossarySection })),
-);
-const DebateSection = lazy(() =>
-  import("../sections/debate-section").then((m) => ({ default: m.DebateSection })),
 );
 const TeachersSection = lazy(() =>
   import("../sections/teachers-section").then((m) => ({ default: m.TeachersSection })),
@@ -126,7 +121,6 @@ export default function LearningSite() {
   const deferredQuery = useDeferredValue(query);
   const [labView, setLabView] = useState<LabView>("confronto");
   const [targetTerm, setTargetTerm] = useState<string | null>(null);
-  const [targetDebate, setTargetDebate] = useState<number | null>(null);
   const [targetScenario, setTargetScenario] = useState<string | null>(null);
   const [completedStored, setCompletedStored] = useStored<(number | string)[]>(
     STORAGE_KEYS.completed,
@@ -223,7 +217,6 @@ export default function LearningSite() {
       searchAll({
         documents: searchableDocuments,
         glossary: content.glossary,
-        debates: content.debates,
         scenarios: comparisonScenarios,
         query: deferredQuery,
         scope: searchScope,
@@ -266,11 +259,6 @@ export default function LearningSite() {
       go("Glossario");
       return;
     }
-    if (result.kind === "debate") {
-      setTargetDebate(result.debateIndex);
-      go("Dibattito");
-      return;
-    }
     setTargetScenario(result.scenarioId);
     setLabView("confronto");
     go("Laboratorio");
@@ -289,7 +277,6 @@ export default function LearningSite() {
   }, []);
 
   const clearTargetTerm = useCallback(() => setTargetTerm(null), []);
-  const clearTargetDebate = useCallback(() => setTargetDebate(null), []);
   const clearTargetScenario = useCallback(() => setTargetScenario(null), []);
 
   const toggleComplete = (key: string) => {
@@ -297,18 +284,6 @@ export default function LearningSite() {
     setCompletedStored(
       next.includes(key) ? next.filter((value) => value !== key) : [...next, key],
     );
-  };
-
-  const quoteToDebate = (debateIndex: number, citation: string) => {
-    const existing = readJsonRecord<Record<string, string>>(STORAGE_KEYS.notes, {});
-    const current = (existing[debateIndex] ?? "").trim();
-    const updated = current ? `${current}\n\n${citation}` : citation;
-    writeRaw(STORAGE_KEYS.notes, JSON.stringify({ ...existing, [debateIndex]: updated }));
-  };
-
-  const openDebate = (debateIndex: number) => {
-    setTargetDebate(debateIndex);
-    go("Dibattito");
   };
 
   const exportProgress = () => {
@@ -325,30 +300,11 @@ export default function LearningSite() {
 
   const exportDiary = () => {
     const labWorks: LabWorksMap = sanitizeLabWorks(readJsonRecord<unknown>(STORAGE_KEYS.labWorks, {}));
-    const stances = readJsonRecord<Record<string, number>>(STORAGE_KEYS.debateStance, {});
-    const initialStances = readJsonRecord<Record<string, number>>(
-      STORAGE_KEYS.debateInitialStance,
-      {},
-    );
-    const moves = readJsonRecord<Record<string, string[]>>(STORAGE_KEYS.debateMoves, {});
-    const notes = readJsonRecord<Record<string, string>>(STORAGE_KEYS.notes, {});
-    const challenges = readJsonRecord<Record<string, number>>(STORAGE_KEYS.debateChallenges, {});
-    const challengesWon = content.debates.filter(
-      (_, index) => challenges[index] === debateChallenges[index]?.correct,
-    ).length;
-
     const markdown = buildProcessDiaryMarkdown({
       completed,
       bestScore,
       labWorks,
       scenarios: comparisonScenarios,
-      debates: content.debates,
-      stances,
-      initialStances,
-      stancePoles: debateStances,
-      moves,
-      notes,
-      challengesWon,
     });
     downloadText("il-fattore-umano-diario-percorso.md", markdown, "text/markdown;charset=utf-8");
     return "Diario del percorso esportato in Markdown.";
@@ -445,8 +401,6 @@ export default function LearningSite() {
               onExportProgress={exportProgress}
               onImportProgress={importProgress}
               onExportDiary={exportDiary}
-              onQuoteToDebate={quoteToDebate}
-              onOpenDebate={openDebate}
               onOpenGlossaryTerm={(term) => {
                 setTargetTerm(term);
                 go("Glossario");
@@ -471,13 +425,6 @@ export default function LearningSite() {
               onRead={read}
               initialTerm={targetTerm}
               onTermOpened={clearTargetTerm}
-            />
-          )}
-
-          {tab === "Dibattito" && (
-            <DebateSection
-              initialDebateIndex={targetDebate}
-              onDebateOpened={clearTargetDebate}
             />
           )}
 

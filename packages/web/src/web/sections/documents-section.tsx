@@ -58,8 +58,6 @@ type DocumentsSectionProps = {
   onExportProgress: () => string;
   onImportProgress: (file: File) => Promise<string>;
   onExportDiary?: () => string;
-  onQuoteToDebate?: (debateIndex: number, citation: string) => void;
-  onOpenDebate?: (debateIndex: number) => void;
   onOpenGlossaryTerm?: (term: string) => void;
 };
 
@@ -76,8 +74,6 @@ export function DocumentsSection({
   onExportProgress,
   onImportProgress,
   onExportDiary,
-  onQuoteToDebate,
-  onOpenDebate,
   onOpenGlossaryTerm,
 }: DocumentsSectionProps) {
   const safeDocIndex = Math.min(Math.max(docIndex, 0), content.documents.length - 1);
@@ -534,7 +530,7 @@ export function DocumentsSection({
               </div>
             );
           })}
-          {pathChapter && <ChapterShare chapter={pathChapter} onQuoteToDebate={onQuoteToDebate} onOpenDebate={onOpenDebate} />}
+          {pathChapter && <ChapterShare chapter={pathChapter} />}
           <div className="reading-footer">
             <button
               disabled={position <= 0}

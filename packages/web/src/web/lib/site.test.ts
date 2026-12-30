@@ -27,8 +27,8 @@ describe("schede e hash", () => {
   it("riconosce la scheda anche con sottopercorso", () => {
     window.location.hash = "#/documenti/1/2";
     expect(tabFromHash()).toBe("Documenti");
-    window.location.hash = "#/dibattito";
-    expect(tabFromHash()).toBe("Dibattito");
+    window.location.hash = "#/glossario";
+    expect(tabFromHash()).toBe("Glossario");
   });
 
   it("restituisce null per un hash sconosciuto", () => {

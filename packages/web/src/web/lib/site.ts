@@ -12,7 +12,6 @@ export const TABS = [
   "Documenti",
   "Laboratorio",
   "Glossario",
-  "Dibattito",
   "Docenti",
   "Fonti",
 ] as const;
@@ -23,7 +22,6 @@ export const TAB_SLUGS: Record<Tab, string> = {
   Documenti: "documenti",
   Laboratorio: "laboratorio",
   Glossario: "glossario",
-  Dibattito: "dibattito",
   Docenti: "docenti",
   Fonti: "fonti",
 };
@@ -33,7 +31,6 @@ export const PAGE_TITLES: Record<Tab, string> = {
   Documenti: "Documenti — Il Fattore Umano",
   Laboratorio: "Laboratorio — Il Fattore Umano",
   Glossario: "Glossario — Il Fattore Umano",
-  Dibattito: "Dibattito — Il Fattore Umano",
   Docenti: "Per i docenti — Il Fattore Umano",
   Fonti: "Fonti e letture — Il Fattore Umano",
 };
@@ -54,13 +51,6 @@ export function isSectionVisible(docIndex: number, sectionIndex: number) {
 
 export const STORAGE_KEYS = {
   completed: "fd-completed",
-  notes: "fd-notes",
-  debateStance: "fd-debate-stance",
-  debateInitialStance: "fd-debate-initial-stance",
-  debateMoves: "fd-debate-moves",
-  debateChallenges: "fd-debate-challenges",
-  debateFollowups: "fd-debate-followups",
-  debateAssumptions: "fd-debate-assumptions",
   bestScore: "fd-best-score",
   labWorks: "fd-lab-works",
   theme: "fd-theme",

@@ -11,7 +11,7 @@ export type SearchResult = {
   text: string;
 };
 
-export type GlobalSearchKind = "document" | "glossary" | "debate" | "lab";
+export type GlobalSearchKind = "document" | "glossary" | "lab";
 
 export type GlobalSearchResult =
   | {
@@ -31,13 +31,6 @@ export type GlobalSearchResult =
       text: string;
     }
   | {
-      kind: "debate";
-      debateIndex: number;
-      label: string;
-      title: string;
-      text: string;
-    }
-  | {
       kind: "lab";
       scenarioId: string;
       label: string;
@@ -48,7 +41,6 @@ export type GlobalSearchResult =
 export type SearchAllInput = {
   documents: readonly SearchDocument[];
   glossary: readonly { term: string; meaning: string }[];
-  debates: readonly { title: string; question: string }[];
   scenarios: readonly { id: string; name: string; subject: string; title: string; task: string }[];
   query: string;
   scope?: "all" | GlobalSearchKind;
@@ -127,21 +119,6 @@ export function searchAll(input: SearchAllInput): GlobalSearchResult[] {
         if (out.length >= limit) return out;
       }
     }
-  }
-
-  if (scope === "all" || scope === "debate") {
-    input.debates.forEach((debate, index) => {
-      if ((debate.title + " " + debate.question).toLowerCase().includes(term)) {
-        out.push({
-          kind: "debate",
-          debateIndex: index,
-          label: `DIBATTITO · TRACCIA ${index + 1}`,
-          title: debate.title,
-          text: debate.question,
-        });
-      }
-    });
-    if (out.length >= limit) return out.slice(0, limit);
   }
 
   if (scope === "all" || scope === "lab") {

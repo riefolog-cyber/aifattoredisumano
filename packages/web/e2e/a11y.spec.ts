@@ -1,14 +1,13 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const TAB_LINKS = ["Percorso", "Documenti", "Laboratorio", "Glossario", "Dibattito", "Docenti", "Fonti"] as const;
+const TAB_LINKS = ["Percorso", "Documenti", "Laboratorio", "Glossario", "Docenti", "Fonti"] as const;
 
 const SLUGS: Record<(typeof TAB_LINKS)[number], string> = {
   Percorso: "percorso",
   Documenti: "documenti",
   Laboratorio: "laboratorio",
   Glossario: "glossario",
-  Dibattito: "dibattito",
   Docenti: "docenti",
   Fonti: "fonti",
 };

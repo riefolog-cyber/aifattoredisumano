@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_SEARCH_RESULTS,
   makeSnippet,
+  searchAll,
   searchDocuments,
   type SearchDocument,
 } from "./search";
@@ -100,5 +101,33 @@ describe("makeSnippet", () => {
     expect(snippet.length).toBeLessThanOrEqual(121);
     expect(snippet).toContain("parola chiave");
     expect(snippet.endsWith("…")).toBe(true);
+  });
+});
+
+describe("searchAll", () => {
+  const input = {
+    documents,
+    glossary: [{ term: "Pensiero critico", meaning: "Capacità di valutare prove e ipotesi." }],
+    debates: [{ title: "Pensiero e delega", question: "Quando usare lo strumento?" }],
+    scenarios: [
+      {
+        id: "math",
+        name: "Matematica",
+        subject: "Algebra",
+        title: "Un'equazione, tre strade",
+        task: "Allenare il pensiero autonomo.",
+      },
+    ],
+  };
+
+  it("ordina prima i documenti e poi glossario, dibattito e laboratorio", () => {
+    const results = searchAll({ ...input, query: "pensiero" });
+    expect(results.map((item) => item.kind)).toEqual(["document", "glossary", "debate", "lab"]);
+  });
+
+  it("rispetta il filtro per ambito", () => {
+    expect(searchAll({ ...input, query: "pensiero", scope: "glossary" })).toHaveLength(1);
+    expect(searchAll({ ...input, query: "pensiero", scope: "debate" })[0].kind).toBe("debate");
+    expect(searchAll({ ...input, query: "pensiero", scope: "lab" })[0].kind).toBe("lab");
   });
 });

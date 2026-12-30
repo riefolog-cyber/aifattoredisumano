@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import {
   ArrowLeftRight,
   Check,
@@ -42,9 +42,31 @@ const MOVES = [
   },
 ] as const;
 
-export function DebateSection() {
+type DebateSectionProps = {
+  initialDebateIndex?: number | null;
+  onDebateOpened?: () => void;
+};
+
+export function DebateSection({ initialDebateIndex, onDebateOpened }: DebateSectionProps = {}) {
   const [notes, setNotes, noteError] = useStored<Record<string, string>>(STORAGE_KEYS.notes, {});
-  const [debate, setDebate] = useState(0);
+  const [debate, setDebate] = useState(() =>
+    typeof initialDebateIndex === "number" &&
+    initialDebateIndex >= 0 &&
+    initialDebateIndex < content.debates.length
+      ? initialDebateIndex
+      : 0,
+  );
+
+  useEffect(() => {
+    if (
+      typeof initialDebateIndex === "number" &&
+      initialDebateIndex >= 0 &&
+      initialDebateIndex < content.debates.length
+    ) {
+      setDebate(initialDebateIndex);
+      onDebateOpened?.();
+    }
+  }, [initialDebateIndex, onDebateOpened]);
   const [classroomOpen, setClassroomOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState("");
@@ -52,6 +74,10 @@ export function DebateSection() {
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [stances, setStances] = useStored<Record<string, number>>(STORAGE_KEYS.debateStance, {});
+  const [initialStances, setInitialStances] = useStored<Record<string, number>>(
+    STORAGE_KEYS.debateInitialStance,
+    {},
+  );
   const [movesState, setMovesState] = useStored<Record<string, string[]>>(
     STORAGE_KEYS.debateMoves,
     {},
@@ -81,7 +107,20 @@ export function DebateSection() {
   const rawStance = stances[debate];
   const stance =
     typeof rawStance === "number" && rawStance >= 0 && rawStance <= 4 ? rawStance : undefined;
+  const rawInitialStance = initialStances[debate];
+  const initialStance =
+    typeof rawInitialStance === "number" && rawInitialStance >= 0 && rawInitialStance <= 4
+      ? rawInitialStance
+      : undefined;
   const pole = debateStances[debate] ?? debateStances[0];
+  const stanceLabelFor = (value: number | undefined) =>
+    value === undefined
+      ? "In ascolto"
+      : value === 2
+        ? "In equilibrio"
+        : value < 2
+          ? `«${pole.left}»`
+          : `«${pole.right}»`;
   const stanceText =
     stance === undefined
       ? "In ascolto"
@@ -114,6 +153,9 @@ export function DebateSection() {
 
   const setStance = (value: number) => {
     setStances({ ...stances, [debate]: value });
+    if (initialStances[debate] === undefined) {
+      setInitialStances({ ...initialStances, [debate]: value });
+    }
   };
 
   const flipStance = () => {
@@ -384,6 +426,20 @@ export function DebateSection() {
                 <ArrowLeftRight size={13} /> Mettiti dall’altra parte
               </button>
             </div>
+            {initialStance !== undefined && stance !== undefined && initialStance !== stance && (
+              <div className="stance-delta" role="status">
+                <span>
+                  Prima: <strong>{stanceLabelFor(initialStance)}</strong> → Ora:{" "}
+                  <strong>{stanceLabelFor(stance)}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setInitialStances({ ...initialStances, [debate]: stance })}
+                >
+                  Fissa come partenza
+                </button>
+              </div>
+            )}
           </section>
           <section className="debate-challenge" aria-labelledby="challenge-label">
             <div className="challenge-head">

@@ -1,0 +1,192 @@
+@layer print {
+  @media print {
+    @page {
+      margin: 16mm;
+    }
+
+    html,
+    body {
+      background: #fff !important;
+      color: #111 !important;
+    }
+
+    .header,
+    .footer,
+    .page-heading,
+    .doc-toolbar,
+    .reader-sidebar,
+    .extra-sections,
+    .reading-tools-row,
+    .reading-progress,
+    .reading-footer,
+    .reading-visual,
+    .chapter-cover,
+    .share-card,
+    .scroll-top-btn,
+    .update-prompt,
+    .skip-link,
+    .focus-exit,
+    .digimap-overlay,
+    .projection-overlay,
+    .gloss-popover,
+    .classroom-stage {
+      display: none !important;
+    }
+
+    .home-main,
+    .inner-main {
+      max-width: none !important;
+      padding: 0 !important;
+    }
+
+    .reader-layout {
+      display: block !important;
+    }
+
+    .reading-paper {
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      background: #fff !important;
+      color: #111 !important;
+    }
+
+    .print-cover {
+      display: grid !important;
+      gap: 10px;
+      padding: 36px 0 42px;
+      margin-bottom: 28px;
+      border-bottom: 2px solid #111;
+      page-break-after: always;
+    }
+
+    .print-cover-brand {
+      font: 600 11px monospace;
+      letter-spacing: 0.2em;
+      color: #476805;
+    }
+
+    .print-cover h1 {
+      font-family: Georgia, serif;
+      font-size: 38px;
+      font-weight: 400;
+      color: #111;
+    }
+
+    .print-cover-url {
+      font-family: monospace;
+      font-size: 11px;
+      color: #444;
+    }
+
+    /* Poster & Worksheet modes */
+    body.print-poster .teachers-card:not(.poster-sheet),
+    body.print-worksheet .teachers-card:not(.worksheet-sheet) {
+      display: none !important;
+    }
+
+    body.print-poster .print-cover,
+    body.print-worksheet .print-cover {
+      display: none !important;
+    }
+
+    body.print-poster .poster-sheet,
+    body.print-worksheet .worksheet-sheet {
+      display: grid !important;
+      gap: 18px;
+      border: 0 !important;
+      background: #fff !important;
+      color: #111 !important;
+      padding: 0 !important;
+    }
+
+    .poster-list,
+    .worksheet-list {
+      list-style: none;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .poster-list li {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+    }
+
+    .worksheet-list li {
+      display: grid;
+      gap: 6px;
+      padding: 10px 0;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .worksheet-list i,
+    .worksheet-final i {
+      display: block;
+      height: 22px;
+      border-bottom: 1px solid #999;
+    }
+
+    .sheet-deck,
+    .sheet-footer {
+      font-size: 12px;
+      color: #444;
+    }
+
+    /* Classroom printable sheet */
+    .classroom-overlay {
+      position: static !important;
+      background: #fff !important;
+      padding: 0 !important;
+    }
+
+    .classroom-dialog {
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      background: #fff !important;
+      color: #111 !important;
+      max-height: none !important;
+    }
+
+    .classroom-top {
+      display: none !important;
+    }
+
+    .classroom-sheet {
+      display: grid !important;
+      gap: 14px;
+      color: #111 !important;
+    }
+
+    .classroom-sheet-label {
+      font: 600 11px monospace;
+      letter-spacing: 0.16em;
+      color: #476805;
+    }
+
+    .classroom-sheet-question {
+      font-family: Georgia, serif;
+      font-size: 20px;
+      line-height: 1.4;
+    }
+
+    .classroom-sheet-poles {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 0;
+      border-block: 1px solid #ccc;
+      font-size: 13px;
+    }
+
+    .classroom-sheet-note {
+      font-size: 12px;
+      color: #444;
+    }
+  }
+}

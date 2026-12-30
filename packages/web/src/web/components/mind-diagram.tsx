@@ -40,8 +40,8 @@ export function MindDiagram() {
         <title>Cervello organico e circuiti digitali</title>
         <defs>
           <radialGradient id="halo">
-            <stop stopColor="#b4d96a" stopOpacity=".13" />
-            <stop offset="1" stopColor="#b4d96a" stopOpacity="0" />
+            <stop className="mind-halo-stop" stopOpacity=".16" />
+            <stop offset="1" className="mind-halo-stop" stopOpacity="0" />
           </radialGradient>
         </defs>
         <circle cx="250" cy="240" r="217" fill="url(#halo)" />
@@ -51,37 +51,29 @@ export function MindDiagram() {
             cx="250"
             cy="238"
             r={r}
-            stroke="#a4b59d"
-            strokeOpacity=".12"
+            className="mind-orbit"
             strokeDasharray={r === 195 ? "3 8" : undefined}
           />
         ))}
-        <path
-          d="M250 24V430M26 238H477"
-          stroke="#65716a"
-          strokeOpacity=".25"
-          strokeDasharray="3 6"
-        />
+        <path d="M250 24V430M26 238H477" className="mind-axis" strokeDasharray="3 6" />
         {branches.map((d, i) => (
           <path
             key={i}
             d={d}
             className="mind-branch"
             style={{ animationDelay: `${i * 0.12}s` }}
-            stroke="#d5f86f"
-            strokeWidth={i === 0 ? 2.2 : 1.4}
+            strokeWidth={i === 0 ? 2.4 : 1.5}
             strokeLinecap="round"
           />
         ))}
-        <path d="M245 76V391" stroke="#d5f86f" strokeWidth="1.4" />
+        <path d="M245 76V391" className="mind-spine" strokeWidth="1.6" />
         {circuits.map((d, i) => (
           <path
             key={i}
             d={d}
             className="mind-circuit"
             style={{ animationDelay: `${i * 0.18}s` }}
-            stroke="#8faaa6"
-            strokeWidth="1.5"
+            strokeWidth="1.6"
           />
         ))}
         {[
@@ -107,10 +99,8 @@ export function MindDiagram() {
             style={{ animationDelay: `${i * 0.22}s` }}
             cx={x}
             cy={y}
-            r="4"
-            fill="#192329"
-            stroke="#b6d4cd"
-            strokeWidth="1.3"
+            r="4.2"
+            strokeWidth="1.4"
           />
         ))}
         {[
@@ -131,15 +121,14 @@ export function MindDiagram() {
             style={{ animationDelay: `${i * 0.3}s` }}
             cx={x}
             cy={y}
-            r="3"
-            fill="#d5f86f"
+            r="3.2"
           />
         ))}
-        <path d="M48 62H68M58 52V72M438 401H458M448 391V411" stroke="#819087" />
-        <text x="40" y="436" fill="#a3b09f" fontSize="9" fontFamily="monospace">
+        <path d="M48 62H68M58 52V72M438 401H458M448 391V411" className="mind-crosshair" />
+        <text x="40" y="436" className="mind-svg-label">
           MEMORIA · ESPERIENZA · GIUDIZIO
         </text>
-        <text x="313" y="436" fill="#a3b09f" fontSize="9" fontFamily="monospace">
+        <text x="313" y="436" className="mind-svg-label">
           DATI · CALCOLO · OUTPUT
         </text>
       </svg>

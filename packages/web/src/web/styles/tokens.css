@@ -1,0 +1,163 @@
+:root {
+  color-scheme: dark;
+
+  /* Core surfaces — Notte d'Inchiostro & Fosforo */
+  --bg: #0c1216;
+  --surface: #121b20;
+  --surface-elevated: #182329;
+  --surface-subtle: #1d2b32;
+  --surface-glass: color-mix(in oklab, #0c1216 84%, transparent);
+
+  /* Ink & borders */
+  --ink: #f2f1e8;
+  --ink-soft: #d2d8d2;
+  --ink-muted: #a9b6b4;
+  --line: #28363c;
+  --line-strong: #3c4f56;
+
+  /* Primary accent — Fosforo */
+  --accent: #d4f96a;
+  --accent-hover: #e1ff8a;
+  --accent-ink: #0e1612;
+  --accent-soft: color-mix(in oklab, #d4f96a 12%, transparent);
+  --accent-border: color-mix(in oklab, #d4f96a 38%, transparent);
+
+  /* Semantic tones (WCAG AA on dark surfaces) */
+  --tone-autonomous: #7fd0e8;
+  --tone-autonomous-soft: color-mix(in oklab, #7fd0e8 14%, transparent);
+  --tone-socratic: #d4f96a;
+  --tone-socratic-soft: color-mix(in oklab, #d4f96a 13%, transparent);
+  --tone-oracle: #f0b96e;
+  --tone-oracle-soft: color-mix(in oklab, #f0b96e 14%, transparent);
+  --danger: #ff9c8e;
+  --danger-soft: color-mix(in oklab, #ff9c8e 13%, transparent);
+  --success: #b9ef78;
+
+  /* Reading paper (high-contrast editorial sheet in both themes) */
+  --paper: #f7f4ea;
+  --paper-surface: #fdfcf7;
+  --paper-subtle: #eeeadc;
+  --paper-ink: #1a2421;
+  --paper-muted: #4b5a55;
+  --paper-line: #d6d2c2;
+  --paper-accent: #476805;
+  --paper-accent-soft: color-mix(in oklab, #476805 11%, transparent);
+
+  /* Backwards-compatible aliases */
+  --night: var(--bg);
+  --panel: var(--surface);
+  --acid: var(--accent);
+  --muted: var(--ink-muted);
+
+  /* Typography */
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-ui: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-reading: Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & geometry */
+  --container-max: 1320px;
+  --header-h: 76px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 18px 42px -24px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 32px 80px -36px rgba(0, 0, 0, 0.78);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Diagram tokens */
+  --mind-halo: #c8f06a;
+  --mind-orbit: rgba(190, 206, 185, 0.2);
+  --mind-axis: rgba(154, 174, 166, 0.28);
+  --mind-branch: #d4f96a;
+  --mind-circuit: #7fb4b0;
+  --mind-node-fill: #121b20;
+  --mind-node-stroke: #a9d0c8;
+  --mind-label: #a9b6b4;
+  --map-dot: rgba(212, 249, 106, 0.14);
+  --map-edge: #46575e;
+  --map-edge-active: #d4f96a;
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--line-strong) var(--bg);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core surfaces — Carta da Edizione & Inchiostro di Bosco */
+  --bg: #f6f4ea;
+  --surface: #fbfaf4;
+  --surface-elevated: #ffffff;
+  --surface-subtle: #ece9dc;
+  --surface-glass: color-mix(in oklab, #f6f4ea 88%, transparent);
+
+  /* Ink & borders */
+  --ink: #151f1c;
+  --ink-soft: #26342f;
+  --ink-muted: #45544e;
+  --line: #d4d0c0;
+  --line-strong: #b6b29f;
+
+  /* Primary accent — Inchiostro di Bosco (WCAG AA ≥ 6:1 on #f6f4ea & #fbfaf4) */
+  --accent: #476805;
+  --accent-hover: #385303;
+  --accent-ink: #fbfaf4;
+  --accent-soft: color-mix(in oklab, #476805 11%, transparent);
+  --accent-border: color-mix(in oklab, #476805 38%, transparent);
+
+  /* Semantic tones (WCAG AA on light surfaces) */
+  --tone-autonomous: #0f5f7a;
+  --tone-autonomous-soft: color-mix(in oklab, #0f5f7a 10%, transparent);
+  --tone-socratic: #3e5e04;
+  --tone-socratic-soft: color-mix(in oklab, #3e5e04 10%, transparent);
+  --tone-oracle: #8a5108;
+  --tone-oracle-soft: color-mix(in oklab, #8a5108 11%, transparent);
+  --danger: #9e2a1f;
+  --danger-soft: color-mix(in oklab, #9e2a1f 10%, transparent);
+  --success: #3e5e04;
+
+  /* Paper */
+  --paper: #fdfcf7;
+  --paper-surface: #ffffff;
+  --paper-subtle: #f1eee2;
+  --paper-ink: #151f1c;
+  --paper-muted: #45544e;
+  --paper-line: #d4d0c0;
+  --paper-accent: #476805;
+  --paper-accent-soft: color-mix(in oklab, #476805 10%, transparent);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(21, 31, 28, 0.06);
+  --shadow-md: 0 18px 40px -28px rgba(21, 31, 28, 0.22);
+  --shadow-lg: 0 30px 70px -36px rgba(21, 31, 28, 0.28);
+
+  /* Diagram tokens */
+  --mind-halo: #6c9615;
+  --mind-orbit: rgba(45, 65, 58, 0.16);
+  --mind-axis: rgba(45, 65, 58, 0.2);
+  --mind-branch: #476805;
+  --mind-circuit: #1d6475;
+  --mind-node-fill: #fbfaf4;
+  --mind-node-stroke: #1d6475;
+  --mind-label: #45544e;
+  --map-dot: rgba(71, 104, 5, 0.14);
+  --map-edge: #9da69d;
+  --map-edge-active: #476805;
+}
+
+@media (forced-colors: active) {
+  :root,
+  [data-theme="light"] {
+    --line: CanvasText;
+    --line-strong: CanvasText;
+    --accent: Highlight;
+    --accent-ink: HighlightText;
+  }
+}

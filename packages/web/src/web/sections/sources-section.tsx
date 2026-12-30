@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookOpen, CheckCircle2, FileText, ShieldCheck } from "lucide-react";
 import { PageHeading } from "../components/page-heading";
+import { DIGIMAP_URL } from "../components/digimap-dialog";
 
 type Source = {
   title: string;
@@ -216,7 +217,10 @@ export function SourcesSection() {
               <strong>Illustrazioni</strong> grafica vettoriale originale del progetto.
             </li>
             <li>
-              <strong>Mappa concettuale</strong> file interattivo DigiMap AI, autonomo dal sito.
+              <strong>Mappa concettuale</strong> file interattivo DigiMap AI, autonomo dal sito.{" "}
+              <a className="inline-link" href={DIGIMAP_URL} target="_blank" rel="noreferrer noopener">
+                Apri mappa DigiMap <ArrowUpRight size={13} />
+              </a>
             </li>
             <li>
               <strong>Icone e font</strong> Lucide (licenza ISC); Instrument Serif e Poppins (SIL

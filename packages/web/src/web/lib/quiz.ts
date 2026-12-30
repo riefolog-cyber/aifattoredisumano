@@ -82,3 +82,17 @@ export function selectQuizQuestions<T extends { area: string }>(
   }
   return picked;
 }
+
+/**
+ * Estrae un ripasso mirato limitato alle aree selezionate (es. risposte da rivedere).
+ */
+export function selectQuizByAreas<T extends { area: string }>(
+  bank: readonly T[],
+  areas: readonly string[],
+  count: number,
+  seed: number,
+): T[] {
+  const allowed = new Set(areas);
+  const filtered = bank.filter((item) => allowed.has(item.area));
+  return selectQuizQuestions(filtered, count, seed);
+}

@@ -1,5 +1,6 @@
-// Entry point referenced by index.html — composition only, real bootstrap
-// lives in __main.tsx (template-managed).
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { Router } from "wouter";
 // Font self-hosted (niente richieste a Google Fonts, disponibili anche offline).
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
@@ -7,7 +8,16 @@ import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-500.css";
 import "@fontsource/poppins/latin-600.css";
 import "@fontsource/poppins/latin-700.css";
-import "./__main";
+import "./site.css";
+import App from "./app";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <Router base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+      <App />
+    </Router>
+  </StrictMode>,
+);
 
 // PWA: la registrazione avviene solo in produzione, così il dev server
 // (e l'HMR di Vite) non viene mai intercettato dal service worker.

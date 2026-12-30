@@ -6,6 +6,7 @@ import {
   emptyQuizProgress,
   isQuizComplete,
   quizScore,
+  selectQuizByAreas,
   selectQuizQuestions,
   type QuizQuestion,
 } from "./quiz";
@@ -92,5 +93,11 @@ describe("selectQuizQuestions", () => {
     expect(selectQuizQuestions(bank, 6, 7).map((item) => item.q)).not.toEqual(
       selectQuizQuestions(bank, 6, 8).map((item) => item.q),
     );
+  });
+
+  it("filtra correttamente solo le aree richieste per il ripasso mirato", () => {
+    const picked = selectQuizByAreas(bank, ["B"], 3, 11);
+    expect(picked).toHaveLength(3);
+    expect(picked.every((item) => item.area === "B")).toBe(true);
   });
 });

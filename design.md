@@ -1,67 +1,50 @@
-# Il Fattore Disumano — direzione approvata
+# Il Fattore Umano — Direzione Editoriale e Sistema Visivo
 
-Sito web didattico italiano per studenti e docenti. Contrasto tra mente e circuiti, non estetica di chatbot.
+Sito web didattico italiano per studenti e docenti. Estetica editoriale contemporanea che contrappone calore umano della carta e rigore tecnico del circuito, lontana dall'immaginario generico dei chatbot.
 
-- Palette: blu notte #11191d, pannelli #192329, carta #f5f5ed, verde acido #d5f86f; testo secondario #a6b1b4.
-- Font: Poppins per interfaccia e titoli, Georgia per lettura lunga, monospace per etichette scientifiche. Titoli grandi, interlinea rilassata.
-- Layout: navigazione orizzontale, hero asimmetrica in due colonne con diagramma neurale SVG, capitoli numerati in lista editoriale e laboratorio laterale. Larghezza massima 1320px, margini 48px desktop / 20px mobile.
-- Componenti: pulsanti con bordi sottili e angoli 6px; numeri monospace; etichette maiuscole distanziate; moduli di lettura su carta chiara. Nessuna griglia generica di card.
-- Grafica: cervello schematico diviso organico/digitale, nodi e connessioni, reticolo tecnico discreto. Nessuna immagine esterna necessaria.
-- UX: navigazione accessibile da tastiera, focus visibile, menu adattivo mobile, animazione iniziale rispettosa di reduced-motion. Ricerca integrale, glossario, quiz motivati e note persistenti solo nel browser.
-- Contenuti: entrambi i documenti integrali conservati. Su richiesta, nessun avviso sui passaggi dei documenti. Quiz sulle tesi didattiche.
+## Palette e temi
 
-## Laboratorio — confronto ampliato approvato
+Doppio tema nativo con sincronizzazione `color-scheme` e contrasti verificati WCAG 2.1 AA (≥ 4.5:1 per il testo normale, ≥ 3:1 per controlli e bordi):
 
-- Tre scenari: matematica, scrittura e analisi; stesso compito, tre modalità affiancate.
-- Colonne autonome su desktop, sequenza verticale leggibile su mobile. Autonomo: azzurro; Socratico: verde acido; Oracolo: ambra.
-- Esplorazione sincronizzata in tre tappe: punto di partenza, processo, prova senza supporto. Controlli per avanzare e mostrare tutto.
-- Matrice qualitativa di vantaggi, limiti e contesti d’uso, senza punteggi cognitivi inventati.
-- Attività guidate con domande applicative, feedback esplicativo e riflessione personale basata su criteri di autovalutazione.
-- Esempi predefiniti, nessuna chat live né servizio esterno. Modifica isolata al componente confronto, ai suoi dati e allo stile; nessuna nuova API o tabella.
-# <App Name> — Design
+| Ruolo | Scuro (Notte d'Inchiostro) | Chiaro (Carta da Edizione) |
+|---|---|---|
+| Sfondo pagina | `#0c1216` | `#f6f4ea` |
+| Superficie pannelli | `#121b20` | `#fbfaf4` |
+| Superficie elevata | `#182329` | `#ffffff` |
+| Testo primario | `#f2f1e8` | `#151f1c` |
+| Testo secondario | `#a9b6b4` | `#45544e` |
+| Accento primario | `#d4f96a` (testo `#0e1612`) | `#476805` (testo `#fbfaf4`) |
+| Foglio di lettura | `#f7f4ea` (testo `#1a2421`) | `#fdfcf6` (testo `#1a2421`) |
 
-> Starter design brief. Replace this content with the app you're building before writing any UI.
-> Keep it short and concrete — it's the single source of truth for palette, typography, pages,
-> screens, and flows across web, mobile, and desktop.
+Toni semantici del Laboratorio di confronto:
+- **Autonomo**: `#7fd0e8` (scuro) / `#0f5f7a` (chiaro)
+- **Socratico**: `#d4f96a` (scuro) / `#3e5e04` (chiaro)
+- **Oracolo**: `#f0b96e` (scuro) / `#8a5108` (chiaro)
 
-One-line description of the app, the platforms it ships on, the visual direction (style, feel), and the core job it does for the user.
+## Tipografia
 
-## Brand & Colors
+- **Titoli ed editoriale**: `Instrument Serif` (self-hosted via `@fontsource/instrument-serif`)
+- **Interfaccia**: `Poppins` (self-hosted via `@fontsource/poppins`)
+- **Lettura lunga**: `Georgia`, serif con scala regolabile 90–130%
+- **Indici, timer ed etichette tecniche**: monospace con `font-variant-numeric: tabular-nums`
 
-One token set, consumed per platform:
+## Architettura CSS
 
-- **Web & desktop**: CSS variables in `packages/web/src/web/styles.css` (desktop loads the web UI).
-- **Mobile**: `Colors.light` / `Colors.dark` in `packages/mobile/constants/theme.ts`, read via `useColors()`; `userInterfaceStyle: "automatic"` follows the system light/dark setting.
+CSS modulare organizzato con `@layer base, layout, components, sections, utilities, print;` in `packages/web/src/web/styles/`:
 
-| Token | Light | Dark | Use |
-|-------|-------|------|-----|
-| primary | #1F1F1F | #E5E5E5 | Buttons, active tab, accents |
-| background | #FFFFFF | #0A0A0A | Page/screen background |
-| card | #FFFFFF | #1A1A1A | Cards, surfaces |
-| foreground | #171717 | #FAFAFA | Primary text |
-| mutedForeground | #737373 | #A3A3A3 | Secondary text |
-| border | #E5E5E5 | #262626 | Hairlines |
-| destructive | #DC2626 | #EF4444 | Delete / errors |
+- `tokens.css` — design token semantici, temi, scrollbars e Forced Colors Mode
+- `base.css` — reset selettivo, gerarchia tipografica, bottoni, focus ring, modali nativi
+- `layout.css` — header sticky traslucido, menu mobile, footer, comando ricerca, torna-su
+- `home.css` — hero atmosferica, diagramma mente/circuito, manifesto, video, guida in 4 mosse, mappa nativa e percorso
+- `reader.css` — barra strumenti documenti, indice laterale, copertine capitolo, modalità lettura, diagrammi interattivi
+- `sections.css` — quiz e ritratto radar, glossario, pagina docenti, rubrica e fonti
+- `debate.css` — cursore di posizione, costruttore di mosse, sfide, assunti impliciti e taccuino Markdown
+- `classroom.css` — modalità aula a schermo intero con timer proiettabile e carte ruolo
+- `print.css` — copertine di stampa, poster delle tappe, scheda studente e scheda d'aula
 
-## Typography
+## Principi UX e Accessibilità
 
-Name the display + body pairing here. Web: set font families in `styles.css` (self-hosted files go in `packages/web/public/fonts/`). Mobile: system font by default; load custom fonts with `useFonts` from `expo-font` and reference them via `Fonts` in `constants/theme.ts`.
-
-## Pages & Screens
-
-List each page/screen, its route file, and what it shows. Example:
-
-- **Web — Home** (`packages/web/src/web/pages/index.tsx`) — what the user sees first.
-- **Mobile — Home** (`packages/mobile/app/(tabs)/index.tsx`) — main tab.
-- Add web pages under `src/web/pages/` (+ route in `app.tsx`); mobile tabs under `app/(tabs)/`, stack/modal screens under `app/`.
-
-## Key User Flows
-
-1. Describe the primary flow end to end (open → action → result).
-2. ...
-
-## Architecture
-
-- **API**: typed oRPC client (`lib/api.ts` in each package) → the backend in `@template/web`. Query/mutation hooks live in `queries/` (one file per feature); pages/screens call them with `@tanstack/react-query`.
-- **State/sync**: TanStack Query with optimistic updates for instant-feel interactions.
-- **Auth / payments / uploads**: see `skills/app/references/` when those features are needed.
+- Nessun account, nessun tracker, nessun servizio esterno obbligatorio: progressi, appunti e quiz restano nel browser.
+- Navigazione completa da tastiera (`/` e `Ctrl/Cmd+K` per la ricerca, `Esc` per chiudere pannelli e modalità lettura, skip-link al contenuto).
+- Animazioni rispettose di `prefers-reduced-motion`, modali con `overscroll-behavior: contain` e light dismiss nativo.
+- Contenuti integrali preservati e file `.docx` originali scaricabili dalla Biblioteca.

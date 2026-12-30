@@ -90,8 +90,9 @@ export function SiteHeader({
           aria-keyshortcuts="/ Control+K Meta+K"
           title="Cerca nei documenti ( / )"
         >
-          <Search size={19} />
+          <Search size={17} aria-hidden="true" />
           <span>Cerca</span>
+          <kbd className="search-kbd" aria-hidden="true">/</kbd>
         </button>
         <button
           className="theme-button"
@@ -114,6 +115,9 @@ export function SiteHeader({
         >
           <span className="progress-dot" />
           {completedCount}/6 <span>capitoli</span>
+          <span className="progress-mini-bar" aria-hidden="true">
+            <i style={{ width: `${Math.round((completedCount / 6) * 100)}%` }} />
+          </span>
         </button>
         <button
           className="menu-button"

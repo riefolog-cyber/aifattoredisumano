@@ -11,17 +11,22 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FileDown,
   Maximize2,
   Minimize2,
   Printer,
+  Presentation,
   Search,
   Upload,
+  X,
 } from "lucide-react";
 import content from "../data/documents.json";
 import { CHAPTER_SUMMARIES } from "../data/chapter-summaries";
 import { CHAPTERS, STORAGE_KEYS, chapterKey, isSectionVisible } from "../lib/site";
 import { useStored } from "../lib/use-stored";
 import { HighlightText } from "../components/highlight-text";
+import { GlossaryText } from "../components/glossary-text";
+import { ProjectionMode, type ProjectionSlide } from "../components/projection-mode";
 import { PageHeading } from "../components/page-heading";
 import { FIGURE_FOR_SECTION, ReadingFigure } from "../components/reading-figures";
 import { ChapterCover } from "../components/chapter-cover";
@@ -52,6 +57,10 @@ type DocumentsSectionProps = {
   onOpenSearch: () => void;
   onExportProgress: () => string;
   onImportProgress: (file: File) => Promise<string>;
+  onExportDiary?: () => string;
+  onQuoteToDebate?: (debateIndex: number, citation: string) => void;
+  onOpenDebate?: (debateIndex: number) => void;
+  onOpenGlossaryTerm?: (term: string) => void;
 };
 
 export function DocumentsSection({
@@ -66,6 +75,10 @@ export function DocumentsSection({
   onOpenSearch,
   onExportProgress,
   onImportProgress,
+  onExportDiary,
+  onQuoteToDebate,
+  onOpenDebate,
+  onOpenGlossaryTerm,
 }: DocumentsSectionProps) {
   const safeDocIndex = Math.min(Math.max(docIndex, 0), content.documents.length - 1);
   const currentDoc = content.documents[safeDocIndex];
@@ -97,6 +110,8 @@ export function DocumentsSection({
   const [progressStatus, setProgressStatus] = useState("");
   const [readingScale, setReadingScale] = useStored<number>(STORAGE_KEYS.readingScale, 100);
   const [focusMode, setFocusMode] = useState(false);
+  const [activeGloss, setActiveGloss] = useState<{ term: string; meaning: string } | null>(null);
+  const [projectionOpen, setProjectionOpen] = useState(false);
   const scale = Math.min(130, Math.max(90, Math.round(readingScale / 10) * 10));
   const adjustScale = (delta: number) =>
     setReadingScale(Math.min(130, Math.max(90, scale + delta)));
@@ -110,7 +125,10 @@ export function DocumentsSection({
   useEffect(() => {
     document.documentElement.classList.toggle("reading-focus", focusMode);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFocusMode(false);
+      if (event.key === "Escape") {
+        setFocusMode(false);
+        setActiveGloss(null);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -118,6 +136,38 @@ export function DocumentsSection({
       document.documentElement.classList.remove("reading-focus");
     };
   }, [focusMode]);
+
+  useEffect(() => {
+    setActiveGloss(null);
+  }, [safeDocIndex, safeSection]);
+
+  const projectionSlides: ProjectionSlide[] = [
+    {
+      kicker: `${currentDoc.name} · CAPITOLO ${position + 1} DI ${visibleIndices.length}`,
+      title: pathChapter ? pathChapter.shortTitle : currentSection.title.replace(/^\d+\. /, ""),
+      body: pathChapter
+        ? pathChapter.deck
+        : (currentSection.paragraphs[leadIndex]?.text ?? "").slice(0, 320),
+      note: pathChapter ? `${pathChapter.marginTerm}: ${pathChapter.marginText}` : undefined,
+    },
+    ...(pathChapter
+      ? [
+          {
+            kicker: `CITAZIONE · ${pathChapter.quoteSource}`,
+            title: pathChapter.marginTerm,
+            body: `“${pathChapter.quote}”`,
+          },
+        ]
+      : []),
+    ...currentSection.paragraphs
+      .filter((paragraph) => !paragraph.style.startsWith("Heading") && !isTableParagraph(paragraph.text))
+      .slice(0, 6)
+      .map((paragraph, idx) => ({
+        kicker: `PASSAGGIO ${idx + 1}`,
+        title: currentSection.title.replace(/^\d+\. /, ""),
+        body: paragraph.text.length > 360 ? `${paragraph.text.slice(0, 360)}…` : paragraph.text,
+      })),
+  ];
 
   const importProgress = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -237,13 +287,30 @@ export function DocumentsSection({
           <button className="text-button" onClick={onOpenSearch}>
             <Search size={17} /> Cerca nei testi
           </button>
+          <a
+            className="text-button"
+            href={`${import.meta.env.BASE_URL}${currentDoc.file.replace(/^\//, "")}`}
+            download
+            title={`Scarica il documento originale (${currentDoc.name})`}
+          >
+            <FileDown size={16} /> DOCX originale
+          </a>
           <button
             className="text-button"
-            title="Capitoli letti e record del quiz"
+            title="Capitoli letti, laboratorio e record del quiz"
             onClick={() => setProgressStatus(onExportProgress())}
           >
             <Download size={16} /> Esporta progressi
           </button>
+          {onExportDiary && (
+            <button
+              className="text-button"
+              title="Diario riepilogativo del percorso in Markdown"
+              onClick={() => setProgressStatus(onExportDiary())}
+            >
+              <Download size={16} /> Diario (.md)
+            </button>
+          )}
           <button
             className="text-button"
             title="Ripristina capitoli letti e record del quiz"
@@ -372,14 +439,22 @@ export function DocumentsSection({
 <span className="sr-only">Ingrandisci il testo</span>
               </button>
             </div>
-            <button
-              className="reading-mode-button"
-              aria-pressed={focusMode}
-              onClick={() => setFocusMode((value) => !value)}
-            >
-              {focusMode ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-              {focusMode ? "Modalità normale" : "Modalità lettura"}
-            </button>
+            <div className="reading-tools-actions">
+              <button
+                className="reading-mode-button"
+                onClick={() => setProjectionOpen(true)}
+              >
+                <Presentation size={15} /> Proietta in classe
+              </button>
+              <button
+                className="reading-mode-button"
+                aria-pressed={focusMode}
+                onClick={() => setFocusMode((value) => !value)}
+              >
+                {focusMode ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                {focusMode ? "Modalità normale" : "Modalità lettura"}
+              </button>
+            </div>
           </div>
           {focusMode && (
             <button className="focus-exit" onClick={() => setFocusMode(false)}>
@@ -443,7 +518,11 @@ export function DocumentsSection({
                       .filter(Boolean)
                       .join(" ")}
                   >
-                    <HighlightText text={paragraph.text} term={searchTerm} />
+                    <GlossaryText
+                      text={paragraph.text}
+                      searchTerm={searchTerm}
+                      onSelectTerm={(term, meaning) => setActiveGloss({ term, meaning })}
+                    />
                   </p>
                 )}
                 {pathChapter && index === pullAfter && (
@@ -455,7 +534,7 @@ export function DocumentsSection({
               </div>
             );
           })}
-          {pathChapter && <ChapterShare chapter={pathChapter} />}
+          {pathChapter && <ChapterShare chapter={pathChapter} onQuoteToDebate={onQuoteToDebate} onOpenDebate={onOpenDebate} />}
           <div className="reading-footer">
             <button
               disabled={position <= 0}
@@ -485,6 +564,49 @@ export function DocumentsSection({
           </div>
         </article>
       </div>
+      {activeGloss && (
+        <aside
+          className="gloss-popover"
+          role="region"
+          aria-label={`Definizione: ${activeGloss.term}`}
+        >
+          <div className="gloss-popover-head">
+            <div>
+              <span className="label">DAL GLOSSARIO</span>
+              <h4>{activeGloss.term.split("(")[0].trim()}</h4>
+            </div>
+            <button
+              type="button"
+              className="gloss-popover-close"
+              aria-label="Chiudi definizione"
+              onClick={() => setActiveGloss(null)}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <p>{activeGloss.meaning}</p>
+          {onOpenGlossaryTerm && (
+            <button
+              type="button"
+              className="gloss-popover-link"
+              onClick={() => {
+                const term = activeGloss.term;
+                setActiveGloss(null);
+                onOpenGlossaryTerm(term);
+              }}
+            >
+              Apri nel glossario <ArrowUpRight size={13} aria-hidden="true" />
+            </button>
+          )}
+        </aside>
+      )}
+      {projectionOpen && (
+        <ProjectionMode
+          deckTitle={currentSection.title.replace(/^\d+\. /, "")}
+          slides={projectionSlides}
+          onClose={() => setProjectionOpen(false)}
+        />
+      )}
     </main>
   );
 }

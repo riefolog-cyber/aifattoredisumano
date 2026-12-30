@@ -1,14 +1,31 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ArrowUpRight, Search, X } from "lucide-react";
-import { MAX_SEARCH_RESULTS, makeSnippet, type SearchResult } from "../lib/search";
+import {
+  MAX_SEARCH_RESULTS,
+  makeSnippet,
+  type GlobalSearchKind,
+  type GlobalSearchResult,
+} from "../lib/search";
 import { HighlightText } from "./highlight-text";
+
+type SearchScope = "all" | GlobalSearchKind;
+
+const SCOPES: { id: SearchScope; label: string }[] = [
+  { id: "all", label: "Tutti" },
+  { id: "document", label: "Documenti" },
+  { id: "glossary", label: "Glossario" },
+  { id: "debate", label: "Dibattito" },
+  { id: "lab", label: "Laboratorio" },
+];
 
 type SearchDialogProps = {
   highlightQuery: string;
   query: string;
-  results: SearchResult[];
+  scope: SearchScope;
+  results: GlobalSearchResult[];
   onQueryChange: (value: string) => void;
-  onSelect: (result: SearchResult) => void;
+  onScopeChange: (scope: SearchScope) => void;
+  onSelect: (result: GlobalSearchResult) => void;
   onClose: () => void;
 };
 
@@ -18,8 +35,10 @@ const FOCUSABLE =
 export function SearchDialog({
   highlightQuery,
   query,
+  scope,
   results,
   onQueryChange,
+  onScopeChange,
   onSelect,
   onClose,
 }: SearchDialogProps) {
@@ -89,10 +108,24 @@ export function SearchDialog({
     }
   };
 
+  const actionLabel = (kind: GlobalSearchKind) => {
+    switch (kind) {
+      case "document":
+        return "Apri il capitolo";
+      case "glossary":
+        return "Apri la voce";
+      case "debate":
+        return "Apri la traccia";
+      case "lab":
+        return "Apri lo scenario";
+    }
+  };
+
   return (
     <dialog
       className="search-overlay"
       ref={dialogRef}
+      {...({ closedby: "any" } as Record<string, string>)}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -116,21 +149,36 @@ export function SearchDialog({
             aria-activedescendant={activeIndex >= 0 ? `search-result-${activeIndex}` : undefined}
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Cerca nei due documenti…"
+            placeholder="Cerca in documenti, glossario, dibattito e laboratorio…"
           />
           <button onClick={onClose} aria-label="Chiudi ricerca">
             <X size={22} />
           </button>
         </div>
+        <div className="search-scopes" role="group" aria-label="Ambito di ricerca">
+          {SCOPES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={scope === item.id ? "selected" : ""}
+              aria-pressed={scope === item.id}
+              onClick={() => onScopeChange(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
         <div className="search-results">
           {query.trim().length < 2 ? (
             <p className="empty-state">
-              Scrivi almeno due caratteri. Cerca un concetto, un autore o una frase.
+              Scrivi almeno due caratteri. Cerca un concetto, un termine del glossario, una traccia o uno scenario.
             </p>
           ) : (
             <>
               <div className="search-count" role="status" aria-live="polite">
-                {results.length >= MAX_SEARCH_RESULTS ? `Primi ${results.length} passaggi — affina la ricerca` : `${results.length} passaggi trovati`}
+                {results.length >= MAX_SEARCH_RESULTS
+                  ? `Primi ${results.length} passaggi — affina la ricerca`
+                  : `${results.length} passaggi trovati`}
               </div>
               {results.length === 0 ? (
                 <p className="empty-state">Nessun passaggio trovato. Prova una parola diversa.</p>
@@ -144,7 +192,7 @@ export function SearchDialog({
                 >
                   {results.map((result, index) => (
                     <button
-                      key={`${result.di}-${result.si}-${index}`}
+                      key={`${result.kind}-${result.label}-${index}`}
                       id={`search-result-${index}`}
                       data-result-index={index}
                       role="option"
@@ -152,10 +200,8 @@ export function SearchDialog({
                       className={index === activeIndex ? "active" : ""}
                       onClick={() => onSelect(result)}
                     >
-                      <span className="label">
-                        {result.doc} · CAPITOLO {result.si + 1}
-                      </span>
-                      <h3>{result.title.replace(/^\d+\. /, "")}</h3>
+                      <span className="label">{result.label}</span>
+                      <h3>{result.title}</h3>
                       <p>
                         <HighlightText
                           text={
@@ -167,7 +213,7 @@ export function SearchDialog({
                         />
                       </p>
                       <span className="result-link">
-                        Apri il capitolo <ArrowUpRight size={14} />
+                        {actionLabel(result.kind)} <ArrowUpRight size={14} />
                       </span>
                     </button>
                   ))}
@@ -175,6 +221,18 @@ export function SearchDialog({
               )}
             </>
           )}
+        </div>
+        <div className="search-footer-hints" aria-hidden="true">
+          <span>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd> naviga
+          </span>
+          <span>
+            <kbd>↵</kbd> apri risultato
+          </span>
+          <span>
+            <kbd>Esc</kbd> chiudi
+          </span>
         </div>
       </section>
     </dialog>

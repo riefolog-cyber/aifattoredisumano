@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -11,27 +11,47 @@ import {
   Target,
 } from "lucide-react";
 import { approaches, scenarios } from "../data/comparisons";
+import type { LabWork, LabWorksMap } from "../lib/progress";
+import { STORAGE_KEYS } from "../lib/site";
+import { useStored } from "../lib/use-stored";
 import "./model-comparison.css";
 
-type Work = {
-  choices: (number | null)[];
-  submitted: boolean[];
-};
-const emptyWork = (): Work => ({
+const emptyWork = (): LabWork => ({
   choices: [null, null],
   submitted: [false, false],
 });
 const stages = ["Il punto di partenza", "Il processo", "Senza supporto"];
 
-export function ModelComparison() {
-  const [scenarioIndex, setScenarioIndex] = useState(0);
+type ModelComparisonProps = {
+  initialScenarioId?: string | null;
+  onScenarioOpened?: () => void;
+};
+
+export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelComparisonProps) {
+  const [scenarioIndex, setScenarioIndex] = useState(() => {
+    if (!initialScenarioId) return 0;
+    const found = scenarios.findIndex((item) => item.id === initialScenarioId);
+    return found >= 0 ? found : 0;
+  });
   const [stage, setStage] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [focus, setFocus] = useState<number | null>(null);
-  const [works, setWorks] = useState<Record<string, Work>>({});
+  const [works, setWorks] = useStored<LabWorksMap>(STORAGE_KEYS.labWorks, {});
+
+  useEffect(() => {
+    if (!initialScenarioId) return;
+    const found = scenarios.findIndex((item) => item.id === initialScenarioId);
+    if (found >= 0) {
+      setScenarioIndex(found);
+      setStage(0);
+      setShowAll(false);
+    }
+    onScenarioOpened?.();
+  }, [initialScenarioId, onScenarioOpened]);
+
   const scenario = scenarios[scenarioIndex];
   const work = works[scenario.id] || emptyWork();
-  const changeWork = (patch: Partial<Work>) =>
+  const changeWork = (patch: Partial<LabWork>) =>
     setWorks((prev) => ({
       ...prev,
       [scenario.id]: { ...(prev[scenario.id] || emptyWork()), ...patch },

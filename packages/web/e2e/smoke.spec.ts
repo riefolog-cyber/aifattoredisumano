@@ -271,9 +271,9 @@ test.describe("Il Fattore Umano", () => {
     await expect(page.locator(".chapter-summary li")).toHaveCount(3);
     await expect(page.locator(".chapter-cover h2")).toContainText("Il costo della delega");
     await expect(page.locator(".concept-diagram")).toContainText("Competenza trattenuta");
-    await page.getByRole("button", { name: "Oracolo", exact: true }).click();
+    await page.locator(".concept-diagram").getByRole("button", { name: "Oracolo", exact: true }).click();
     await expect(page.locator(".concept-diagram")).toContainText("Il prodotto è perfetto");
-    await page.getByRole("button", { name: "Socratico", exact: true }).click();
+    await page.locator(".concept-diagram").getByRole("button", { name: "Socratico", exact: true }).click();
     await expect(page.locator(".concept-diagram")).toContainText("competenza che resta");
   });
 
@@ -323,6 +323,7 @@ test.describe("Il Fattore Umano", () => {
   test("a 390 px i diagrammi restano leggibili senza overflow", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/documenti/2/2");
+    await expect(page.locator(".diagram-meter").first()).toBeVisible();
     const tops = await page.locator(".diagram-meter").evaluateAll((nodes) =>
       nodes.map((node) => Math.round(node.getBoundingClientRect().top)),
     );

@@ -83,18 +83,32 @@ export function ConceptMap({ onOpenChapter }: ConceptMapProps) {
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.setAttribute("width", "1000");
     clone.setAttribute("height", "600");
+    const isLight = document.documentElement.dataset.theme === "light";
     const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
-    style.textContent = `
-      .map-bg{fill:#11191d}.map-grid{fill:url(#map-grid)}
-      .map-edge{stroke:#52616a;stroke-width:1.4}.map-edge.active{stroke:#d5f86f;stroke-width:2}
-      .map-core{fill:#d5f86f}.map-core-line{stroke:#d5f86f;stroke-width:2}
-      .map-node circle{fill:#192329;stroke:#a6b1b4;stroke-width:1.5}
-      .map-node.active circle{stroke:#d5f86f;stroke-width:2.5}
-      .map-node text{fill:#edf0e9;font-family:Poppins,sans-serif}
-      .map-node .map-num{fill:#d5f86f;font-family:monospace}
-      .map-node .map-sub{fill:#a6b1b4}
-      .map-core-label{fill:#11191d;font-family:Poppins,sans-serif}
-      .map-core-sub{fill:#314019;font-family:Poppins,sans-serif}
+    style.textContent = isLight
+      ? `
+      .map-bg{fill:#f6f4ea}.map-grid{fill:url(#map-grid)}
+      .map-edge{stroke:#a7afa7;stroke-width:1.4}.map-edge.active{stroke:#476805;stroke-width:2}
+      .map-core{fill:#476805}.map-core-line{stroke:#476805;stroke-width:2}
+      .map-node circle{fill:#fbfaf4;stroke:#687771;stroke-width:1.5}
+      .map-node.active circle{stroke:#476805;stroke-width:2.5}
+      .map-node text,.map-label{fill:#151f1c;font-family:Poppins,sans-serif}
+      .map-node .map-num{fill:#476805;font-family:monospace}
+      .map-node .map-sub{fill:#45544e}
+      .map-core-label{fill:#fbfaf4;font-family:Poppins,sans-serif;font-weight:600}
+      .map-core-sub{fill:#e4efcf;font-family:Poppins,sans-serif}
+    `
+      : `
+      .map-bg{fill:#0c1216}.map-grid{fill:url(#map-grid)}
+      .map-edge{stroke:#455459;stroke-width:1.4}.map-edge.active{stroke:#d4f96a;stroke-width:2}
+      .map-core{fill:#d4f96a}.map-core-line{stroke:#d4f96a;stroke-width:2}
+      .map-node circle{fill:#182329;stroke:#92a3a1;stroke-width:1.5}
+      .map-node.active circle{stroke:#d4f96a;stroke-width:2.5}
+      .map-node text,.map-label{fill:#f2f1e8;font-family:Poppins,sans-serif}
+      .map-node .map-num{fill:#d4f96a;font-family:monospace}
+      .map-node .map-sub{fill:#a9b6b4}
+      .map-core-label{fill:#0e1612;font-family:Poppins,sans-serif;font-weight:600}
+      .map-core-sub{fill:#263714;font-family:Poppins,sans-serif}
     `;
     clone.prepend(style);
     downloadText("il-fattore-umano-mappa.svg", clone.outerHTML, "image/svg+xml;charset=utf-8");
@@ -141,7 +155,7 @@ export function ConceptMap({ onOpenChapter }: ConceptMapProps) {
         >
           <defs>
             <pattern id="map-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-              <circle cx="1" cy="1" r="1" fill="#d5f86f" opacity=".12" />
+              <circle cx="1" cy="1" r="1" className="map-grid-dot" />
             </pattern>
           </defs>
           <rect className="map-bg" width="1000" height="600" />

@@ -76,8 +76,9 @@ export const FIGURE_FOR_SECTION: Record<string, SectionFigure> = {
   },
 };
 
-const INK = "#33413c";
-const ACID = "#5f8607";
+const INK = "var(--paper-ink, #21302b)";
+const ACID = "var(--paper-accent, #476805)";
+const PAPER = "var(--paper-surface, #fcfaf2)";
 
 function Frame({ children }: { children: React.ReactNode }) {
   return (
@@ -95,8 +96,8 @@ function Frame({ children }: { children: React.ReactNode }) {
 function Bussola() {
   return (
     <Frame>
-      <circle cx="200" cy="75" r="52" fill="none" stroke={INK} strokeWidth="2" />
-      <circle cx="200" cy="75" r="44" fill="none" stroke={INK} strokeWidth="0.75" opacity="0.5" />
+      <circle cx="200" cy="75" r="52" fill="none" stroke={INK} strokeWidth="1.8" />
+      <circle cx="200" cy="75" r="44" fill="none" stroke={INK} strokeWidth="0.75" opacity="0.45" />
       {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
         const rad = (deg * Math.PI) / 180;
         const long = deg % 90 === 0;
@@ -110,7 +111,7 @@ function Bussola() {
             x2={200 + r2 * Math.cos(rad)}
             y2={75 + r2 * Math.sin(rad)}
             stroke={INK}
-            strokeWidth={long ? 2 : 1}
+            strokeWidth={long ? 1.8 : 1}
           />
         );
       })}
@@ -127,7 +128,7 @@ function Voci() {
     <Frame>
       <path
         d="M40 45 Q70 15 100 45 T160 45 T220 45 Q250 45 260 25 Q270 45 300 45 T360 45"
-        fill="none" stroke={INK} strokeWidth="2"
+        fill="none" stroke={INK} strokeWidth="1.8"
       />
       <path
         d="M40 95 q15 -12 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0"
@@ -142,9 +143,9 @@ function Voci() {
 function Clessidra() {
   return (
     <Frame>
-      <line x1="160" y1="20" x2="240" y2="20" stroke={INK} strokeWidth="2.5" />
-      <line x1="160" y1="115" x2="240" y2="115" stroke={INK} strokeWidth="2.5" />
-      <path d="M165 20 L235 20 L210 67 L235 115 L165 115 L190 67 Z" fill="none" stroke={INK} strokeWidth="2" />
+      <line x1="160" y1="20" x2="240" y2="20" stroke={INK} strokeWidth="2.2" />
+      <line x1="160" y1="115" x2="240" y2="115" stroke={INK} strokeWidth="2.2" />
+      <path d="M165 20 L235 20 L210 67 L235 115 L165 115 L190 67 Z" fill="none" stroke={INK} strokeWidth="1.8" />
       <polygon points="190,67 210,67 200,100" fill={ACID} opacity="0.85" />
       <circle cx="200" cy="45" r="1.6" fill={INK} />
       <circle cx="196" cy="52" r="1.6" fill={INK} />
@@ -157,11 +158,11 @@ function Clessidra() {
 function Dialogo() {
   return (
     <Frame>
-      <rect x="70" y="30" width="120" height="56" rx="12" fill="none" stroke={INK} strokeWidth="2" />
-      <polygon points="100,86 100,102 118,86" fill="none" stroke={INK} strokeWidth="2" />
+      <rect x="70" y="30" width="120" height="56" rx="12" fill="none" stroke={INK} strokeWidth="1.8" />
+      <polygon points="100,86 100,102 118,86" fill="none" stroke={INK} strokeWidth="1.8" />
       <text x="130" y="65" textAnchor="middle" fontSize="26" fill={ACID} fontFamily="Georgia, serif">?</text>
-      <rect x="210" y="55" width="120" height="56" rx="12" fill={INK} opacity="0.08" stroke={INK} strokeWidth="2" />
-      <polygon points="300,111 300,127 282,111" fill="#f5f5ed" stroke={INK} strokeWidth="2" />
+      <rect x="210" y="55" width="120" height="56" rx="12" fill={INK} opacity="0.06" stroke={INK} strokeWidth="1.8" />
+      <polygon points="300,111 300,127 282,111" fill={PAPER} stroke={INK} strokeWidth="1.8" />
       <text x="270" y="90" textAnchor="middle" fontSize="22" fill={INK} fontFamily="Georgia, serif">…</text>
       <text x="200" y="140" textAnchor="middle" fontSize="9" fill={INK} fontFamily="monospace" letterSpacing="3">DOMANDA · RISPOSTA</text>
     </Frame>
@@ -171,15 +172,15 @@ function Dialogo() {
 function Bilancia() {
   return (
     <Frame>
-      <line x1="200" y1="18" x2="200" y2="118" stroke={INK} strokeWidth="2.5" />
-      <line x1="120" y1="42" x2="280" y2="42" stroke={INK} strokeWidth="2" />
-      <line x1="185" y1="118" x2="215" y2="118" stroke={INK} strokeWidth="2.5" />
+      <line x1="200" y1="18" x2="200" y2="118" stroke={INK} strokeWidth="2.2" />
+      <line x1="120" y1="42" x2="280" y2="42" stroke={INK} strokeWidth="1.8" />
+      <line x1="185" y1="118" x2="215" y2="118" stroke={INK} strokeWidth="2.2" />
       <line x1="140" y1="42" x2="115" y2="80" stroke={INK} strokeWidth="1.5" />
       <line x1="140" y1="42" x2="165" y2="80" stroke={INK} strokeWidth="1.5" />
-      <path d="M105 80 A35 22 0 0 0 175 80" fill="none" stroke={INK} strokeWidth="2" />
+      <path d="M105 80 A35 22 0 0 0 175 80" fill="none" stroke={INK} strokeWidth="1.8" />
       <line x1="260" y1="42" x2="235" y2="80" stroke={INK} strokeWidth="1.5" />
       <line x1="260" y1="42" x2="285" y2="80" stroke={INK} strokeWidth="1.5" />
-      <path d="M225 80 A35 22 0 0 0 295 80" fill="none" stroke={ACID} strokeWidth="2.5" />
+      <path d="M225 80 A35 22 0 0 0 295 80" fill="none" stroke={ACID} strokeWidth="2.2" />
       <circle cx="200" cy="42" r="4" fill={INK} />
       <text x="200" y="140" textAnchor="middle" fontSize="9" fill={INK} fontFamily="monospace" letterSpacing="3">FATTI · PROVE · GIUDIZIO</text>
     </Frame>

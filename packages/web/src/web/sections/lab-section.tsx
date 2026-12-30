@@ -30,6 +30,7 @@ import {
   emptyQuizProgress,
   isQuizComplete,
   quizScore,
+  selectQuizByAreas,
   selectQuizQuestions,
   type QuizProgress,
   type QuizQuestion,
@@ -51,6 +52,8 @@ type LabSectionProps = {
   onLabViewChange: (view: LabView) => void;
   onBestScore: Dispatch<SetStateAction<number | null>>;
   onOpenPassage: (doc: number, section: number, term: string) => void;
+  initialScenarioId?: string | null;
+  onScenarioOpened?: () => void;
 };
 
 function createQuizSeed() {
@@ -76,11 +79,20 @@ export function LabSection({
   onLabViewChange,
   onBestScore,
   onOpenPassage,
+  initialScenarioId,
+  onScenarioOpened,
 }: LabSectionProps) {
   const [progress, setProgress] = useStored<QuizProgress>(STORAGE_KEYS.quiz, emptyQuizProgress);
   const [seed, setSeed] = useState(readQuizSeed);
+  const [reviewAreas, setReviewAreas] = useState<string[] | null>(null);
   const [shareStatus, setShareStatus] = useState("");
-  const questions = useMemo(() => selectQuizQuestions(quiz, QUIZ_SIZE, seed), [seed]);
+  const questions = useMemo(
+    () =>
+      reviewAreas && reviewAreas.length > 0
+        ? selectQuizByAreas(quiz, reviewAreas, Math.min(6, QUIZ_SIZE), seed)
+        : selectQuizQuestions(quiz, QUIZ_SIZE, seed),
+    [reviewAreas, seed],
+  );
   const answers = progress.answers;
   const score = quizScore(answers, questions);
   const complete = isQuizComplete(progress, questions);
@@ -110,14 +122,22 @@ export function LabSection({
   }, [setProgress]);
 
   useEffect(() => {
-    if (!complete) return;
+    if (!complete || reviewAreas) return;
     onBestScore((current) => (current === null || score > current ? score : current));
-  }, [complete, score, onBestScore]);
+  }, [complete, reviewAreas, score, onBestScore]);
 
   const restartQuiz = () => {
     const nextSeed = createQuizSeed();
     saveQuizSeed(nextSeed);
     setSeed(nextSeed);
+    setReviewAreas(null);
+    setProgress(emptyQuizProgress);
+  };
+
+  const startTargetedReview = (areas: string[]) => {
+    const nextSeed = createQuizSeed();
+    setSeed(nextSeed);
+    setReviewAreas(areas);
     setProgress(emptyQuizProgress);
   };
 
@@ -196,7 +216,7 @@ export function LabSection({
             </p>
           }
         >
-          <ModelComparison />
+          <ModelComparison initialScenarioId={initialScenarioId} onScenarioOpened={onScenarioOpened} />
         </Suspense>
       ) : (
         <section className="quiz-panel">
@@ -222,26 +242,43 @@ export function LabSection({
                 {areaResults.every((entry) => entry.correct === entry.total) ? (
                   <p className="areas-ok">Nessun punto debole: hai colto tutte le aree del percorso.</p>
                 ) : (
-                  <ul>
-                    {areaResults
-                      .filter((entry) => entry.correct < entry.total)
-                      .map((entry) => {
-                        const target = QUIZ_AREA_CHAPTER[entry.area];
-                        return (
-                          <li key={entry.area}>
-                            <button
-                              className="inline-link"
-                              onClick={() => onOpenPassage(target.doc, target.section, "")}
-                            >
-                              {entry.area}
-                            </button>
-                            <span>
-                              {entry.correct}/{entry.total} · rileggi la tappa
-                            </span>
-                          </li>
-                        );
-                      })}
-                  </ul>
+                  <>
+                    <ul>
+                      {areaResults
+                        .filter((entry) => entry.correct < entry.total)
+                        .map((entry) => {
+                          const target = QUIZ_AREA_CHAPTER[entry.area];
+                          return (
+                            <li key={entry.area}>
+                              <button
+                                className="inline-link"
+                                onClick={() => onOpenPassage(target.doc, target.section, "")}
+                              >
+                                {entry.area}
+                              </button>
+                              <span>
+                                {entry.correct}/{entry.total} · rileggi la tappa
+                              </span>
+                            </li>
+                          );
+                        })}
+                    </ul>
+                    {!reviewAreas && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() =>
+                          startTargetedReview(
+                            areaResults
+                              .filter((entry) => entry.correct < entry.total)
+                              .map((entry) => entry.area),
+                          )
+                        }
+                      >
+                        Ripassa solo le aree da rivedere <ArrowRight size={15} />
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
               <div className="results-review">
@@ -275,7 +312,8 @@ export function LabSection({
               </div>
               <div className="quiz-result-actions">
                 <button className="primary" onClick={restartQuiz}>
-                  Riprova il quiz <ArrowRight size={17} />
+                  {reviewAreas ? "Torna al quiz completo" : "Riprova il quiz"}{" "}
+                  <ArrowRight size={17} />
                 </button>
                 <button className="text-button" onClick={exportResult}>
                   <Download size={16} /> Esporta l’esito
@@ -297,7 +335,8 @@ export function LabSection({
             <>
               <div className="quiz-top">
                 <span className="label">
-                  DOMANDA {progress.pos + 1} / {questions.length}
+                  {reviewAreas ? "RIPASSO MIRATO · " : ""}DOMANDA {progress.pos + 1} /{" "}
+                  {questions.length}
                 </span>
                 <span className="small-muted">
                   {answers.length > 0

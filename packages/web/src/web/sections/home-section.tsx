@@ -1,12 +1,15 @@
+import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
   Check,
+  Download,
   FileText,
   FlaskConical,
   GraduationCap,
   ListChecks,
+  Maximize2,
   MessagesSquare,
   Play,
   TextQuote,
@@ -14,6 +17,7 @@ import {
 import { MindDiagram } from "../components/mind-diagram";
 import { AuthorCredit } from "../components/author-credit";
 import { ConceptMap } from "../components/concept-map";
+import { DIGIMAP_URL, DigiMapDialog } from "../components/digimap-dialog";
 import {
   CHAPTERS,
   YOUTUBE_THUMB,
@@ -30,6 +34,7 @@ type HomeSectionProps = {
   onNavigate: (tab: Tab) => void;
   onStartQuiz: () => void;
   onOpenLab: () => void;
+  onExportDiary?: () => void;
 };
 
 export function HomeSection({
@@ -39,7 +44,10 @@ export function HomeSection({
   onNavigate,
   onStartQuiz,
   onOpenLab,
+  onExportDiary,
 }: HomeSectionProps) {
+  const [videoPlaying, setVideoPlaying] = useState(false);
+  const [digiMapOpen, setDigiMapOpen] = useState(false);
   const nextChapter =
     CHAPTERS.find(([, , , doc, section]) => !completed.includes(chapterKey(doc, section))) ??
     CHAPTERS[0];
@@ -99,27 +107,40 @@ export function HomeSection({
       </div>
 
       <section className="video-feature" aria-labelledby="video-title">
-        <a
-          className="video-thumb"
-          href={YOUTUBE_URL}
-          target="_blank"
-          rel="noreferrer noopener"
-        >
-          <img
-            src={YOUTUBE_THUMB}
-            alt="Guarda il video su YouTube"
-            loading="lazy"
-            decoding="async"
-            onError={(event) => {
-              if (event.currentTarget.src !== YOUTUBE_THUMB_FALLBACK)
-                event.currentTarget.src = YOUTUBE_THUMB_FALLBACK;
-            }}
-          />
-          <span className="video-badge">YOUTUBE · VIDEO</span>
-          <span className="video-play">
-            <Play size={22} fill="currentColor" />
-          </span>
-        </a>
+        {videoPlaying ? (
+          <div className="video-thumb video-thumb-playing">
+            <iframe
+              src="https://www.youtube-nocookie.com/embed/szGJP-uXSaM?autoplay=1&rel=0"
+              title="L’intelligenza artificiale è una bussola… o sta riprogrammando la nostra mente?"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        ) : (
+          <div className="video-thumb">
+            <button
+              type="button"
+              className="video-thumb-btn"
+              onClick={() => setVideoPlaying(true)}
+              aria-label="Riproduci il video introduttivo in pagina"
+            >
+              <img
+                src={YOUTUBE_THUMB}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                onError={(event) => {
+                  if (event.currentTarget.src !== YOUTUBE_THUMB_FALLBACK)
+                    event.currentTarget.src = YOUTUBE_THUMB_FALLBACK;
+                }}
+              />
+              <span className="video-play" aria-hidden="true">
+                <Play size={22} fill="currentColor" />
+              </span>
+            </button>
+            <span className="video-badge">YOUTUBE · VIDEO</span>
+          </div>
+        )}
         <div className="video-copy">
           <div className="eyebrow">
             <span className="tiny-line" /> GUARDA · ASCOLTA · DISCUTI
@@ -193,6 +214,105 @@ export function HomeSection({
             </div>
           </li>
         </ol>
+      </section>
+
+      <section className="digimap-feature" aria-labelledby="digimap-home-title">
+        <div className="digimap-feature-copy">
+          <div className="eyebrow">
+            <span className="tiny-line" /> MAPPA CONCETTUALE ESTESA · DIGIMAP AI
+          </div>
+          <h2 id="digimap-home-title">Esplora l’intera mappa concettuale del percorso.</h2>
+          <p>
+            Tutti i concetti, i collegamenti e gli snodi critici dei due documenti in una grande
+            mappa interattiva navigabile: ideale per orientarsi a colpo d’occhio, ripassare o
+            proiettare il percorso sulla LIM.
+          </p>
+          <div className="digimap-feature-actions">
+            <button type="button" className="primary" onClick={() => setDigiMapOpen(true)}>
+              Esplora la DigiMap <Maximize2 size={17} aria-hidden="true" />
+            </button>
+            <a
+              className="video-link"
+              href={DIGIMAP_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Apri a schermo intero <ArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+        <div className="digimap-preview-box">
+          <svg
+            viewBox="0 0 560 330"
+            fill="none"
+            aria-hidden="true"
+            className="digimap-preview-svg"
+          >
+            <defs>
+              <pattern id="dm-grid" width="28" height="28" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" className="dm-dot" />
+              </pattern>
+            </defs>
+            <rect width="560" height="330" fill="url(#dm-grid)" />
+            <line x1="280" y1="165" x2="108" y2="78" className="dm-edge-main" />
+            <line x1="280" y1="165" x2="452" y2="82" className="dm-edge-main" />
+            <line x1="280" y1="165" x2="88" y2="196" className="dm-edge-main" />
+            <line x1="280" y1="165" x2="472" y2="192" className="dm-edge-main" />
+            <line x1="280" y1="165" x2="162" y2="274" className="dm-edge-main" />
+            <line x1="280" y1="165" x2="398" y2="272" className="dm-edge-main" />
+            <line x1="108" y1="78" x2="88" y2="196" className="dm-edge-sub" strokeDasharray="4 5" />
+            <line x1="452" y1="82" x2="472" y2="192" className="dm-edge-sub" strokeDasharray="4 5" />
+            <line x1="162" y1="274" x2="398" y2="272" className="dm-edge-sub" strokeDasharray="4 5" />
+
+            <circle cx="280" cy="165" r="56" className="dm-core-ring" />
+            <circle cx="280" cy="165" r="42" className="dm-core" />
+            <text x="280" y="162" textAnchor="middle" className="dm-core-text">
+              AUTONOMIA
+            </text>
+            <text x="280" y="177" textAnchor="middle" className="dm-core-sub">
+              del pensiero
+            </text>
+
+            {[
+              { x: 108, y: 78, l: "BUSSOLA" },
+              { x: 452, y: 82, l: "DELEGA" },
+              { x: 88, y: 196, l: "LINGUAGGIO" },
+              { x: 472, y: 192, l: "POTERE" },
+              { x: 162, y: 274, l: "TEMPO" },
+              { x: 398, y: 272, l: "DIALOGO" },
+            ].map((node) => (
+              <g key={node.l}>
+                <rect
+                  x={node.x - 52}
+                  y={node.y - 19}
+                  width="104"
+                  height="38"
+                  rx="10"
+                  className="dm-node"
+                />
+                <text
+                  x={node.x}
+                  y={node.y + 4}
+                  textAnchor="middle"
+                  className="dm-node-text"
+                >
+                  {node.l}
+                </text>
+              </g>
+            ))}
+          </svg>
+          <button
+            type="button"
+            className="digimap-preview-btn"
+            onClick={() => setDigiMapOpen(true)}
+            aria-label="Apri la mappa concettuale estesa DigiMap"
+          >
+            <span className="video-play dm-play" aria-hidden="true">
+              <Maximize2 size={20} />
+            </span>
+          </button>
+          <span className="video-badge">DIGIMAP AI · INTERATTIVA</span>
+        </div>
       </section>
 
       <section className="path-layout" id="percorso">
@@ -276,6 +396,16 @@ export function HomeSection({
             </span>
             <ArrowRight size={18} />
           </button>
+          {onExportDiary && (
+            <button type="button" className="diary-teaser" onClick={onExportDiary}>
+              <Download size={20} />
+              <span>
+                <strong>Diario del percorso</strong>
+                <small>Esporta sintesi, quiz e appunti (.md)</small>
+              </span>
+              <ArrowUpRight size={17} />
+            </button>
+          )}
         </aside>
       </section>
 
@@ -316,6 +446,8 @@ export function HomeSection({
           Fonti, letture e crediti <ArrowUpRight size={15} />
         </button>
       </section>
+
+      {digiMapOpen && <DigiMapDialog onClose={() => setDigiMapOpen(false)} />}
     </main>
   );
 }

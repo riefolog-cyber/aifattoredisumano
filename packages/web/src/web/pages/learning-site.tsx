@@ -1,19 +1,24 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import content from "../data/documents.json";
+import { scenarios as comparisonScenarios } from "../data/comparisons";
+import { debateChallenges } from "../data/debate-challenges";
+import { debateStances } from "../data/debate-stances";
+import { ScrollTop } from "../components/scroll-top";
 import { SearchDialog } from "../components/search-dialog";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
 import { UpdatePrompt } from "../components/update-prompt";
-import { DebateSection } from "../sections/debate-section";
-import { DocumentsSection } from "../sections/documents-section";
-import { GlossarySection } from "../sections/glossary-section";
 import { HomeSection } from "../sections/home-section";
-import { TeachersSection } from "../sections/teachers-section";
-import { LabSection, type LabView } from "../sections/lab-section";
-import { SourcesSection } from "../sections/sources-section";
-import { downloadJson } from "../lib/download";
-import { buildProgressSnapshot, parseProgressSnapshot } from "../lib/progress";
-import { searchDocuments, type SearchResult } from "../lib/search";
+import type { LabView } from "../sections/lab-section";
+import { downloadJson, downloadText } from "../lib/download";
+import { buildProcessDiaryMarkdown } from "../lib/portfolio";
+import {
+  buildProgressSnapshot,
+  parseProgressSnapshot,
+  sanitizeLabWorks,
+  type LabWorksMap,
+} from "../lib/progress";
+import { searchAll, type GlobalSearchKind, type GlobalSearchResult } from "../lib/search";
 import {
   CHAPTERS,
   STORAGE_KEYS,
@@ -25,13 +30,36 @@ import {
   type ChapterRef,
   type Tab,
 } from "../lib/site";
+import { readRaw, writeRaw } from "../lib/storage";
 import { applyTheme, initialTheme, readStoredTheme, type Theme } from "../lib/theme";
 import { useHashTab } from "../lib/use-hash-tab";
 import { useIdlePrefetch } from "../lib/use-idle-prefetch";
 import { usePageMeta } from "../lib/use-page-meta";
 import { useStored } from "../lib/use-stored";
 
-const prefetchLaboratory = () => import("../components/model-comparison");
+const DocumentsSection = lazy(() =>
+  import("../sections/documents-section").then((m) => ({ default: m.DocumentsSection })),
+);
+const LabSection = lazy(() =>
+  import("../sections/lab-section").then((m) => ({ default: m.LabSection })),
+);
+const GlossarySection = lazy(() =>
+  import("../sections/glossary-section").then((m) => ({ default: m.GlossarySection })),
+);
+const DebateSection = lazy(() =>
+  import("../sections/debate-section").then((m) => ({ default: m.DebateSection })),
+);
+const TeachersSection = lazy(() =>
+  import("../sections/teachers-section").then((m) => ({ default: m.TeachersSection })),
+);
+const SourcesSection = lazy(() =>
+  import("../sections/sources-section").then((m) => ({ default: m.SourcesSection })),
+);
+
+const prefetchMainSections = () => {
+  void import("../sections/documents-section");
+  void import("../components/model-comparison");
+};
 
 type SearchFocus = {
   di: number;
@@ -40,6 +68,8 @@ type SearchFocus = {
   query: string;
   shown: boolean;
 };
+
+type SearchScope = "all" | GlobalSearchKind;
 
 /**
  * La sezione glossario in coda alla Guida didattica è coperta dal tab
@@ -63,6 +93,26 @@ function resolveChapter(ref: ChapterRef | null): ChapterRef {
   return { doc, section: Math.max(section, 0) };
 }
 
+function readJsonRecord<T>(key: string, fallback: T): T {
+  const raw = readRaw(key);
+  if (!raw) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function SectionFallback() {
+  return (
+    <main className="inner-main" id="contenuto" tabIndex={-1}>
+      <p className="lab-loading" role="status">
+        Caricamento della sezione…
+      </p>
+    </main>
+  );
+}
+
 export default function LearningSite() {
   const [tab, navigate] = useHashTab("Percorso");
   usePageMeta(tab);
@@ -71,9 +121,13 @@ export default function LearningSite() {
   const [section, setSection] = useState(() => resolveChapter(chapterFromHash()).section);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchFocus, setSearchFocus] = useState<SearchFocus | null>(null);
+  const [searchScope, setSearchScope] = useState<SearchScope>("all");
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [labView, setLabView] = useState<LabView>("confronto");
+  const [targetTerm, setTargetTerm] = useState<string | null>(null);
+  const [targetDebate, setTargetDebate] = useState<number | null>(null);
+  const [targetScenario, setTargetScenario] = useState<string | null>(null);
   const [completedStored, setCompletedStored] = useStored<(number | string)[]>(
     STORAGE_KEYS.completed,
     [],
@@ -87,9 +141,8 @@ export default function LearningSite() {
   const [announcement, setAnnouncement] = useState("");
   const previousTab = useRef(tab);
 
-  useIdlePrefetch(prefetchLaboratory);
+  useIdlePrefetch(prefetchMainSections);
 
-  // Le schede sono route interne: sposta il focus e annuncia il cambio.
   useEffect(() => {
     if (previousTab.current === tab) return;
     previousTab.current = tab;
@@ -98,8 +151,6 @@ export default function LearningSite() {
     setAnnouncement(`Sezione ${tab} aperta.`);
   }, [tab]);
 
-  // "/" e Ctrl/Cmd+K aprono la ricerca; "/" resta affidabile anche dove
-  // il browser riserva Ctrl+K alla barra degli indirizzi.
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
@@ -124,7 +175,17 @@ export default function LearningSite() {
     applyTheme(theme);
   }, [theme]);
 
-  // Tema allineato tra schede aperte: cambiandolo altrove si aggiorna anche qui.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (readStoredTheme() !== null) return;
+      applyTheme(event.matches ? "light" : "dark");
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEYS.theme) return;
@@ -135,12 +196,10 @@ export default function LearningSite() {
     return () => window.removeEventListener("storage", onStorage);
   }, [setTheme]);
 
-  // Il riferimento alla ricerca vale solo mentre si legge quel capitolo.
   useEffect(() => {
     if (tab !== "Documenti") setSearchFocus(null);
   }, [tab]);
 
-  // Il capitolo aperto resta nell'URL, così è condivisibile e ricaricabile.
   useEffect(() => {
     if (tab !== "Documenti") return;
     const next = chapterHash(docIndex, section);
@@ -160,8 +219,16 @@ export default function LearningSite() {
   }, []);
 
   const results = useMemo(
-    () => searchDocuments(searchableDocuments, deferredQuery),
-    [deferredQuery],
+    () =>
+      searchAll({
+        documents: searchableDocuments,
+        glossary: content.glossary,
+        debates: content.debates,
+        scenarios: comparisonScenarios,
+        query: deferredQuery,
+        scope: searchScope,
+      }),
+    [deferredQuery, searchScope],
   );
 
   const go = (next: Tab) => {
@@ -188,8 +255,26 @@ export default function LearningSite() {
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
-  const selectResult = (result: SearchResult) =>
-    read(result.di, result.si, { pi: result.pi, query: deferredQuery });
+  const selectResult = (result: GlobalSearchResult) => {
+    if (result.kind === "document") {
+      read(result.di, result.si, { pi: result.pi, query: deferredQuery });
+      return;
+    }
+    setSearchOpen(false);
+    if (result.kind === "glossary") {
+      setTargetTerm(result.term);
+      go("Glossario");
+      return;
+    }
+    if (result.kind === "debate") {
+      setTargetDebate(result.debateIndex);
+      go("Dibattito");
+      return;
+    }
+    setTargetScenario(result.scenarioId);
+    setLabView("confronto");
+    go("Laboratorio");
+  };
 
   const openPassage = (doc: number, section: number, term: string) => {
     const paragraphs = content.documents[doc]?.sections[section]?.paragraphs ?? [];
@@ -203,6 +288,10 @@ export default function LearningSite() {
     setSearchFocus((current) => (current && !current.shown ? { ...current, shown: true } : current));
   }, []);
 
+  const clearTargetTerm = useCallback(() => setTargetTerm(null), []);
+  const clearTargetDebate = useCallback(() => setTargetDebate(null), []);
+  const clearTargetScenario = useCallback(() => setTargetScenario(null), []);
+
   const toggleComplete = (key: string) => {
     const next = normalizeCompleted(completedStored);
     setCompletedStored(
@@ -210,11 +299,59 @@ export default function LearningSite() {
     );
   };
 
+  const quoteToDebate = (debateIndex: number, citation: string) => {
+    const existing = readJsonRecord<Record<string, string>>(STORAGE_KEYS.notes, {});
+    const current = (existing[debateIndex] ?? "").trim();
+    const updated = current ? `${current}\n\n${citation}` : citation;
+    writeRaw(STORAGE_KEYS.notes, JSON.stringify({ ...existing, [debateIndex]: updated }));
+  };
+
+  const openDebate = (debateIndex: number) => {
+    setTargetDebate(debateIndex);
+    go("Dibattito");
+  };
+
   const exportProgress = () => {
-    downloadJson("il-fattore-umano-progressi.json", buildProgressSnapshot(completed, bestScore));
+    const labWorks = sanitizeLabWorks(readJsonRecord<unknown>(STORAGE_KEYS.labWorks, {}));
+    const labCount = Object.values(labWorks).filter((work) => work.submitted.every(Boolean)).length;
+    downloadJson(
+      "il-fattore-umano-progressi.json",
+      buildProgressSnapshot(completed, bestScore, labWorks),
+    );
     return `Backup creato: ${completed.length} capitoli completati${
-      bestScore !== null ? `, record ${bestScore}/10` : ""
-    }.`;
+      labCount > 0 ? `, ${labCount} scenari laboratorio` : ""
+    }${bestScore !== null ? `, record ${bestScore}/10` : ""}.`;
+  };
+
+  const exportDiary = () => {
+    const labWorks: LabWorksMap = sanitizeLabWorks(readJsonRecord<unknown>(STORAGE_KEYS.labWorks, {}));
+    const stances = readJsonRecord<Record<string, number>>(STORAGE_KEYS.debateStance, {});
+    const initialStances = readJsonRecord<Record<string, number>>(
+      STORAGE_KEYS.debateInitialStance,
+      {},
+    );
+    const moves = readJsonRecord<Record<string, string[]>>(STORAGE_KEYS.debateMoves, {});
+    const notes = readJsonRecord<Record<string, string>>(STORAGE_KEYS.notes, {});
+    const challenges = readJsonRecord<Record<string, number>>(STORAGE_KEYS.debateChallenges, {});
+    const challengesWon = content.debates.filter(
+      (_, index) => challenges[index] === debateChallenges[index]?.correct,
+    ).length;
+
+    const markdown = buildProcessDiaryMarkdown({
+      completed,
+      bestScore,
+      labWorks,
+      scenarios: comparisonScenarios,
+      debates: content.debates,
+      stances,
+      initialStances,
+      stancePoles: debateStances,
+      moves,
+      notes,
+      challengesWon,
+    });
+    downloadText("il-fattore-umano-diario-percorso.md", markdown, "text/markdown;charset=utf-8");
+    return "Diario del percorso esportato in Markdown.";
   };
 
   const importProgress = async (file: File) => {
@@ -228,6 +365,9 @@ export default function LearningSite() {
       }
       setCompletedStored(parsed.completed);
       setBestScore(parsed.bestScore);
+      if (parsed.labWorks) {
+        writeRaw(STORAGE_KEYS.labWorks, JSON.stringify(parsed.labWorks));
+      }
       return `Importati ${parsed.completed.length} capitoli completati.`;
     } catch (error) {
       return error instanceof Error ? error.message : "File non valido.";
@@ -276,61 +416,88 @@ export default function LearningSite() {
             setLabView("confronto");
             go("Laboratorio");
           }}
+          onExportDiary={() => {
+            setAnnouncement(exportDiary());
+          }}
         />
       )}
 
-      {tab === "Documenti" && (
-        <DocumentsSection
-          docIndex={docIndex}
-          section={section}
-          focus={searchFocus}
-          onFocusShown={markSearchFocusShown}
-          completed={completed}
-          onSelectDoc={(index) => {
-            setDocIndex(index);
-            setSection(0);
-            setSearchFocus(null);
-          }}
-          onSelectSection={(index) => {
-            setSection(index);
-            setSearchFocus(null);
-          }}
-          onToggleComplete={toggleComplete}
-          onOpenSearch={() => setSearchOpen(true)}
-          onExportProgress={exportProgress}
-          onImportProgress={importProgress}
-        />
-      )}
+      {tab !== "Percorso" && (
+        <Suspense fallback={<SectionFallback />}>
+          {tab === "Documenti" && (
+            <DocumentsSection
+              docIndex={docIndex}
+              section={section}
+              focus={searchFocus}
+              onFocusShown={markSearchFocusShown}
+              completed={completed}
+              onSelectDoc={(index) => {
+                setDocIndex(index);
+                setSection(0);
+                setSearchFocus(null);
+              }}
+              onSelectSection={(index) => {
+                setSection(index);
+                setSearchFocus(null);
+              }}
+              onToggleComplete={toggleComplete}
+              onOpenSearch={() => setSearchOpen(true)}
+              onExportProgress={exportProgress}
+              onImportProgress={importProgress}
+              onExportDiary={exportDiary}
+              onQuoteToDebate={quoteToDebate}
+              onOpenDebate={openDebate}
+              onOpenGlossaryTerm={(term) => {
+                setTargetTerm(term);
+                go("Glossario");
+              }}
+            />
+          )}
 
-      {tab === "Laboratorio" && (
-        <LabSection
-          labView={labView}
-          bestScore={bestScore}
-          onLabViewChange={setLabView}
-          onBestScore={setBestScore}
-          onOpenPassage={openPassage}
-        />
-      )}
+          {tab === "Laboratorio" && (
+            <LabSection
+              labView={labView}
+              bestScore={bestScore}
+              onLabViewChange={setLabView}
+              onBestScore={setBestScore}
+              onOpenPassage={openPassage}
+              initialScenarioId={targetScenario}
+              onScenarioOpened={clearTargetScenario}
+            />
+          )}
 
-      {tab === "Glossario" && <GlossarySection onRead={read} />}
+          {tab === "Glossario" && (
+            <GlossarySection
+              onRead={read}
+              initialTerm={targetTerm}
+              onTermOpened={clearTargetTerm}
+            />
+          )}
 
-      {tab === "Dibattito" && <DebateSection />}
+          {tab === "Dibattito" && (
+            <DebateSection
+              initialDebateIndex={targetDebate}
+              onDebateOpened={clearTargetDebate}
+            />
+          )}
 
-      {tab === "Fonti" && <SourcesSection />}
+          {tab === "Fonti" && <SourcesSection />}
 
-      {tab === "Docenti" && (
-        <TeachersSection
-          onNavigate={go}
-          onRead={read}
-          onOpenLab={() => {
-            setLabView("confronto");
-            go("Laboratorio");
-          }}
-          onStartQuiz={() => {
-            setLabView("quiz");
-            go("Laboratorio");
-          }}
-        />
+          {tab === "Docenti" && (
+            <TeachersSection
+              onNavigate={go}
+              onRead={read}
+              onOpenLab={() => {
+                setLabView("confronto");
+                go("Laboratorio");
+              }}
+              onStartQuiz={() => {
+                setLabView("quiz");
+                go("Laboratorio");
+              }}
+            />
+          )}
+        </Suspense>
       )}
 
       <SiteFooter
@@ -342,14 +509,17 @@ export default function LearningSite() {
         onOpenSources={() => go("Fonti")}
       />
 
+      <ScrollTop />
       <UpdatePrompt />
 
       {searchOpen && (
         <SearchDialog
           highlightQuery={deferredQuery}
           query={query}
+          scope={searchScope}
           results={results}
           onQueryChange={setQuery}
+          onScopeChange={setSearchScope}
           onSelect={selectResult}
           onClose={() => setSearchOpen(false)}
         />

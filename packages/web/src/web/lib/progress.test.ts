@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildProgressSnapshot, parseProgressSnapshot } from "./progress";
+import { buildProgressSnapshot, parseProgressSnapshot, sanitizeLabWorks } from "./progress";
 
 const BACKUP = { app: "il-fattore-umano", version: 1, completed: [], bestScore: null };
 
@@ -11,6 +11,28 @@ describe("progressi esportabili", () => {
       version: 1,
       completed: ["1:0", "0:2"],
       bestScore: 7,
+    });
+  });
+
+  it("include e rilegge le attività del laboratorio se presenti", () => {
+    const labWorks = { matematica: { choices: [0, 1], submitted: [true, true] } };
+    const snapshot = buildProgressSnapshot(["1:0"], 9, labWorks);
+    expect(snapshot.labWorks).toEqual(labWorks);
+    expect(parseProgressSnapshot(JSON.stringify(snapshot))).toEqual({
+      completed: ["1:0"],
+      bestScore: 9,
+      labWorks,
+    });
+  });
+
+  it("sanitizza voci incomplete del laboratorio", () => {
+    expect(
+      sanitizeLabWorks({
+        ok: { choices: [1], submitted: [true] },
+        bad: "nope",
+      }),
+    ).toEqual({
+      ok: { choices: [1, null], submitted: [true, false] },
     });
   });
 
@@ -43,5 +65,8 @@ describe("progressi esportabili", () => {
     expect(() =>
       parseProgressSnapshot(JSON.stringify({ app: "il-fattore-umano", version: 1, completed: [], bestScore: 2.5 })),
     ).toThrow("Punteggio");
+    expect(() =>
+      parseProgressSnapshot(JSON.stringify({ ...BACKUP, labWorks: [] })),
+    ).toThrow("laboratorio");
   });
 });

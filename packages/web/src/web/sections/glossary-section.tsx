@@ -1,11 +1,14 @@
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Presentation, Search, X } from "lucide-react";
 import content from "../data/documents.json";
 import { isSectionVisible } from "../lib/site";
 import { PageHeading } from "../components/page-heading";
+import { ProjectionMode, type ProjectionSlide } from "../components/projection-mode";
 
 type GlossarySectionProps = {
   onRead: (docIndex: number, section: number) => void;
+  initialTerm?: string | null;
+  onTermOpened?: () => void;
 };
 
 type ChapterRef = { di: number; si: number; title: string; doc: string };
@@ -45,9 +48,17 @@ function findChapters(term: string): ChapterRef[] {
   return refs;
 }
 
-export function GlossarySection({ onRead }: GlossarySectionProps) {
+export function GlossarySection({ onRead, initialTerm, onTermOpened }: GlossarySectionProps) {
   const [glossQuery, setGlossQuery] = useState("");
-  const [openTerm, setOpenTerm] = useState<string | null>(null);
+  const [openTerm, setOpenTerm] = useState<string | null>(initialTerm ?? null);
+  const [projectionOpen, setProjectionOpen] = useState(false);
+
+  useEffect(() => {
+    if (!initialTerm) return;
+    setOpenTerm(initialTerm);
+    setGlossQuery("");
+    onTermOpened?.();
+  }, [initialTerm, onTermOpened]);
 
   const filteredGlossary = useMemo(() => {
     const term = glossQuery.toLowerCase();
@@ -63,15 +74,39 @@ export function GlossarySection({ onRead }: GlossarySectionProps) {
         title="Un lessico del pensiero."
         text="Dodici concetti fondamentali dai documenti originali. Apri una voce per esplorarne il significato."
       />
-      <label className="gloss-search">
-        <Search size={19} />
-        <input
-          aria-label="Cerca nel glossario"
-          value={glossQuery}
-          onChange={(event) => setGlossQuery(event.target.value)}
-          placeholder="Cerca un termine o un concetto…"
-        />
-      </label>
+      <div className="gloss-toolbar">
+        <label className="gloss-search">
+          <Search size={19} aria-hidden="true" />
+          <input
+            aria-label="Cerca nel glossario"
+            value={glossQuery}
+            onChange={(event) => setGlossQuery(event.target.value)}
+            placeholder="Cerca un termine o un concetto…"
+          />
+          {glossQuery && (
+            <button
+              type="button"
+              className="gloss-clear"
+              aria-label="Cancella ricerca"
+              onClick={() => setGlossQuery("")}
+            >
+              <X size={16} aria-hidden="true" />
+            </button>
+          )}
+        </label>
+        <span className="gloss-count" aria-hidden="true">
+          {filteredGlossary.length} / {content.glossary.length} voci
+        </span>
+        {filteredGlossary.length > 0 && (
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => setProjectionOpen(true)}
+          >
+            <Presentation size={16} aria-hidden="true" /> Proietta in classe
+          </button>
+        )}
+      </div>
       <p className="sr-only" role="status" aria-live="polite">
         {glossQuery.trim()
           ? filteredGlossary.length === 1
@@ -103,6 +138,17 @@ export function GlossarySection({ onRead }: GlossarySectionProps) {
           <p className="empty-state">Nessun termine trovato. Prova un’altra parola.</p>
         )}
       </div>
+      {projectionOpen && (
+        <ProjectionMode
+          deckTitle="Glossario del pensiero"
+          slides={filteredGlossary.map<ProjectionSlide>((entry, idx) => ({
+            kicker: `VOCE ${String(idx + 1).padStart(2, "0")} DI ${String(filteredGlossary.length).padStart(2, "0")}`,
+            title: entry.term,
+            body: entry.meaning,
+          }))}
+          onClose={() => setProjectionOpen(false)}
+        />
+      )}
     </main>
   );
 }

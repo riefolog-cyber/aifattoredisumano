@@ -1,5 +1,7 @@
-import { ArrowUpRight, Clock, ClipboardCheck, Users, BookOpen, Printer } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Clock, ClipboardCheck, Maximize2, Users, BookOpen, Printer } from "lucide-react";
 import { PageHeading } from "../components/page-heading";
+import { DigiMapDialog } from "../components/digimap-dialog";
 import { PATH_CHAPTERS } from "../data/path";
 import { CHAPTERS, type Tab } from "../lib/site";
 
@@ -29,11 +31,15 @@ const modules = [
 ];
 
 export function TeachersSection({ onNavigate, onRead, onOpenLab, onStartQuiz }: TeachersSectionProps) {
+  const [digiMapOpen, setDigiMapOpen] = useState(false);
+
   const printSheet = (mode: "poster" | "worksheet") => {
     const className = `print-${mode}`;
+    const cleanup = () => document.body.classList.remove(className);
     document.body.classList.add(className);
+    window.addEventListener("afterprint", cleanup, { once: true });
     window.print();
-    window.setTimeout(() => document.body.classList.remove(className), 1000);
+    window.setTimeout(cleanup, 1500);
   };
 
   return (
@@ -162,6 +168,9 @@ export function TeachersSection({ onNavigate, onRead, onOpenLab, onStartQuiz }: 
             <button onClick={() => window.print()}>
               <Printer size={14} /> Guida completa
             </button>
+            <button onClick={() => setDigiMapOpen(true)}>
+              <Maximize2 size={14} /> Proietta mappa DigiMap
+            </button>
           </div>
           <p className="teachers-note">
             La chiave del questionario è nella Guida didattica, capitolo 5.{" "}
@@ -289,6 +298,7 @@ export function TeachersSection({ onNavigate, onRead, onOpenLab, onStartQuiz }: 
           </div>
         </section>
       </div>
+      {digiMapOpen && <DigiMapDialog onClose={() => setDigiMapOpen(false)} />}
     </main>
   );
 }

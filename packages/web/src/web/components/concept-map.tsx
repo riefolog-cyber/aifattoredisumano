@@ -181,7 +181,7 @@ export function ConceptMap({ onOpenChapter }: ConceptMapProps) {
               const isActive = active(node);
               return (
                 <line
-                  key={`core-${node.section}`}
+                  key={`core-${node.doc}-${node.section}`}
                   x1="500"
                   y1="300"
                   x2={x}
@@ -227,7 +227,7 @@ export function ConceptMap({ onOpenChapter }: ConceptMapProps) {
               const above = index === 0 || index === 5;
               return (
                 <text
-                  key={`label-${node.section}`}
+                  key={`label-${node.doc}-${node.section}`}
                   x={node.x}
                   y={node.y + (above ? -44 : 52)}
                   textAnchor="middle"

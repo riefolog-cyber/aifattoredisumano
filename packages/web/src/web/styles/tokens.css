@@ -58,18 +58,40 @@
   /* Layout & geometry */
   --container-max: 1320px;
   --header-h: 76px;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
   --radius-pill: 999px;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 18px 42px -24px rgba(0, 0, 0, 0.65);
-  --shadow-lg: 0 32px 80px -36px rgba(0, 0, 0, 0.78);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-md: 0 18px 42px -24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-lg: 0 32px 80px -36px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 1px 2px rgba(0, 0, 0, 0.22);
+  --shadow-lift: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 26px 60px -28px rgba(0, 0, 0, 0.82);
+
+  /* Surface treatment */
+  --surface-gradient: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--surface-elevated) 78%, var(--surface)) 0%,
+    var(--surface) 100%
+  );
+  --hairline: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --grid-line: color-mix(in oklab, var(--ink) 5.5%, transparent);
+  --noise-opacity: 0.05;
+
+  /* Glows */
+  --glow-accent: 0 14px 40px -16px color-mix(in oklab, var(--accent) 60%, transparent);
+  --glow-autonomous: 0 14px 40px -18px color-mix(in oklab, var(--tone-autonomous) 65%, transparent);
+  --glow-socratic: 0 14px 40px -18px color-mix(in oklab, var(--tone-socratic) 65%, transparent);
+  --glow-oracle: 0 14px 40px -18px color-mix(in oklab, var(--tone-oracle) 65%, transparent);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --dur-fast: 0.16s;
+  --dur: 0.28s;
 
   /* Diagram tokens */
   --mind-halo: #c8f06a;
@@ -134,9 +156,23 @@
   --paper-accent-soft: color-mix(in oklab, #476805 10%, transparent);
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(21, 31, 28, 0.06);
-  --shadow-md: 0 18px 40px -28px rgba(21, 31, 28, 0.22);
-  --shadow-lg: 0 30px 70px -36px rgba(21, 31, 28, 0.28);
+  --shadow-sm: 0 1px 2px rgba(21, 31, 28, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --shadow-md: 0 18px 40px -28px rgba(21, 31, 28, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --shadow-lg: 0 30px 70px -36px rgba(21, 31, 28, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 2px rgba(21, 31, 28, 0.05);
+  --shadow-lift: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 26px 54px -30px rgba(21, 31, 28, 0.32);
+
+  /* Surface treatment */
+  --surface-gradient: linear-gradient(180deg, #ffffff 0%, var(--surface) 100%);
+  --hairline: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --grid-line: color-mix(in oklab, var(--ink) 6%, transparent);
+  --noise-opacity: 0.032;
+
+  /* Glows */
+  --glow-accent: 0 14px 38px -18px color-mix(in oklab, var(--accent) 55%, transparent);
+  --glow-autonomous: 0 14px 38px -20px color-mix(in oklab, var(--tone-autonomous) 45%, transparent);
+  --glow-socratic: 0 14px 38px -20px color-mix(in oklab, var(--tone-socratic) 45%, transparent);
+  --glow-oracle: 0 14px 38px -20px color-mix(in oklab, var(--tone-oracle) 45%, transparent);
 
   /* Diagram tokens */
   --mind-halo: #6c9615;

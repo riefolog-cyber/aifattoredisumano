@@ -18,6 +18,15 @@
     html {
       scroll-behavior: auto;
     }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 
   body {
@@ -27,6 +36,60 @@
     font-family: var(--font-ui);
     line-height: 1.55;
     overflow-x: clip;
+  }
+
+  /* Atmosfera condivisa: bagliori editoriali + grana di carta/circuito.
+     Gli pseudo-elementi stanno sotto .site-shell (z-index: 1). */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  body::before {
+    z-index: 0;
+    background:
+      radial-gradient(1180px 680px at 88% -12%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 62%),
+      radial-gradient(980px 620px at -14% 8%, color-mix(in oklab, var(--tone-autonomous) 9%, transparent), transparent 58%),
+      radial-gradient(920px 720px at 50% 118%, color-mix(in oklab, var(--tone-oracle) 7%, transparent), transparent 60%);
+  }
+
+  body::after {
+    z-index: 0;
+    opacity: var(--noise-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    mix-blend-mode: overlay;
+  }
+
+  /* Scrollbar a tema (Firefox via token, WebKit qui) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 99px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-border);
+    background-clip: padding-box;
+    border: 3px solid transparent;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
   }
 
   h1,
@@ -138,6 +201,13 @@
     background: var(--surface-subtle);
     color: var(--ink-muted);
   }
+
+  @media (forced-colors: active) {
+    body::before,
+    body::after {
+      display: none;
+    }
+  }
 }
 
 @layer components {
@@ -186,18 +256,36 @@
     gap: 10px;
     padding: 13px 22px;
     border-radius: var(--radius-sm);
-    background: var(--accent);
+    background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 88%, #ffffff 12%), var(--accent));
     color: var(--accent-ink);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: 0.01em;
-    border: 1px solid transparent;
-    box-shadow: var(--shadow-sm);
+    border: 1px solid color-mix(in oklab, var(--accent) 70%, #000 30%);
+    box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    transition:
+      background-color var(--dur-fast) var(--ease),
+      transform var(--dur-fast) var(--ease),
+      box-shadow var(--dur) var(--ease);
   }
 
   .primary:hover:not(:disabled) {
     background: var(--accent-hover);
+    box-shadow: var(--glow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.32);
     transform: translateY(-1px);
+  }
+
+  .primary:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .primary svg:last-child {
+    transition: transform var(--dur) var(--ease);
+  }
+
+  .primary:hover:not(:disabled) svg:last-child {
+    transform: translateX(2px);
   }
 
   .text-button {
@@ -216,12 +304,6 @@
     color: var(--accent);
     background: var(--accent-soft);
     border-color: var(--accent-border);
-  }
-
-  .text-button.danger:hover:not(:disabled) {
-    color: var(--danger);
-    background: var(--danger-soft);
-    border-color: color-mix(in oklab, var(--danger) 40%, transparent);
   }
 
   .inline-link {
@@ -329,6 +411,25 @@
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 0.08em;
+  }
+
+  /* Profondità coerente per le card che non definivano un'ombra propria.
+     Le card più complesse (quiz, laboratorio, mappa, video) usano già
+     --shadow-md/lg o --shadow-card nei rispettivi fogli. */
+  .author-credit,
+  .guida-percorso li,
+  .home-links-grid button,
+  .teachers-card,
+  .sources-card,
+  .teacher-pack,
+  .quiz-teaser {
+    box-shadow: var(--shadow-card);
+  }
+
+  .home-links-grid button:hover,
+  .guida-percorso li:hover,
+  .quiz-teaser:hover {
+    box-shadow: var(--shadow-lift);
   }
 }
 

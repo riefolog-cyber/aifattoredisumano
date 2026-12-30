@@ -1178,6 +1178,12 @@
       gap: 28px;
     }
 
+    /* Il glow decorativo usa inset negativi da desktop: riallinealo al padding
+       mobile (18px) per non generare overflow orizzontale. */
+    .hero::before {
+      inset: -14px -18px 0;
+    }
+
     .desktop-break {
       display: none;
     }

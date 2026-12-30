@@ -6,11 +6,16 @@ Percorso didattico interattivo su intelligenza artificiale, cognizione e autonom
 
 Monorepo snello con un unico pacchetto attivo in `packages/web` (React 19, Vite 8, TypeScript, CSS modulare a layer, Vitest, Playwright + axe-core).
 
-- `packages/web/src/web/styles/` — sistema di design token, layout, sezioni, lettore editoriale, dibattito, modalità aula e stampa
+- `packages/web/src/web/styles/` — sistema di design token, base, layout (header, footer, ricerca), home, lettore editoriale, sezioni (quiz, glossario, docenti, fonti), proiezione LIM e stampa
+- `packages/web/src/web/components/model-comparison.css` — stile dedicato del Laboratorio di confronto (tre approcci, tappe sincronizzate, attività guidata)
 - `packages/web/src/web/sections/` — sezioni principali del percorso (caricamento lazy per le viste secondarie)
 - `packages/web/src/web/components/` — componenti riutilizzabili, mappe, diagrammi interattivi e laboratorio di confronto
 - `packages/web/src/web/data/` — documenti originali, quiz, glossario e scenari di confronto
 - `packages/web/public/` — manifest PWA, service worker, icone, file `.docx` originali e mappa DigiMap autonoma
+
+## Il Laboratorio
+
+Due modalità nella stessa scheda: **Confronto dei modelli** (12 scenari disciplinari, tre approcci — autonomo, socratico, oracolo — con tappe sincronizzate, filtro per approccio, sintesi tabellare e attività guidata con feedback e progresso salvato in `localStorage`) e **Autoverifica** (10 domande estratte per seme, ripasso mirato per aree, ritratto radar ed esportazione dell’esito). I progressi del laboratorio sono normalizzati con `sanitizeLabWorks` e inclusi nei backup JSON e nel diario Markdown.
 
 ## Comandi
 

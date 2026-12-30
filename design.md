@@ -32,14 +32,22 @@ Toni semantici del Laboratorio di confronto:
 
 CSS modulare organizzato con `@layer base, layout, components, sections, utilities, print;` in `packages/web/src/web/styles/`:
 
-- `tokens.css` — design token semantici, temi, scrollbars e Forced Colors Mode
-- `base.css` — reset selettivo, gerarchia tipografica, bottoni, focus ring, modali nativi
-- `layout.css` — header sticky traslucido, menu mobile, footer, comando ricerca, torna-su
+- `tokens.css` — design token semantici, temi, ombre, gradienti superficie, glow, raggi, motion, scrollbars e Forced Colors Mode
+- `base.css` — reset selettivo, sfondo atmosferico globale (bagliori + grana), gerarchia tipografica, bottoni, focus ring, scrollbar WebKit, modali nativi
+- `layout.css` — header sticky traslucido con hairline sfumata, menu mobile, footer, comando ricerca, torna-su
 - `home.css` — hero atmosferica, diagramma mente/circuito, manifesto, video, guida in 4 mosse, mappa nativa e percorso
 - `reader.css` — barra strumenti documenti, indice laterale, copertine capitolo, modalità lettura, diagrammi interattivi
 - `sections.css` — quiz e ritratto radar, glossario, pagina docenti, rubrica e fonti
+- `components/model-comparison.css` — Laboratorio: selettore scenari a card (scroll orizzontale su mobile), brief, deck di controllo sticky, griglia 3 colonne degli approcci con rail cromatici, matrice, attività guidata con stati e progress
 - `projection.css` — modalità proiezione LIM per capitoli e glossario
 - `print.css` — copertine di stampa, poster delle tappe, scheda studente e scheda d'aula
+
+## Laboratorio di confronto
+
+- Le tre colonne `.approach-columns` sono una vera griglia `3 × 1fr` su desktop (una colonna singola in modalità focus o sotto `1080px`); sotto `900px` il deck di controllo smette di essere sticky.
+- I toni `autonomous/socratic/oracle` codificano icone, rail superiore, badge e callout dell’azione; il testo resta sui token neutri per preservare il contrasto AA.
+- Le opzioni dell’attività guidata usano classi `picked/correct/incorrect` (coerenti col quiz), con lettera in badge, icona di esito e feedback `aria-live`; le opzioni inviate non vengono sbiadite dall’opacità dei `disabled`.
+- Progresso scenario e avanzamento generale sono barre `role="progressbar"`; il reset dello scenario e la persistenza (`fd-lab-works`, normalizzata da `sanitizeLabWorks`) sono espliciti e il copy non dichiara più una mancata persistenza.
 
 ## Principi UX e Accessibilità
 

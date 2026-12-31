@@ -53,6 +53,7 @@ export const STORAGE_KEYS = {
   completed: "fd-completed",
   bestScore: "fd-best-score",
   labWorks: "fd-lab-works",
+  labScenario: "fd-lab-scenario",
   theme: "fd-theme",
   quiz: "fd-quiz",
   quizSeed: "fd-quiz-seed",

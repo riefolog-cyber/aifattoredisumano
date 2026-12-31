@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -12,6 +20,7 @@ import {
   RotateCcw,
   ShieldCheck,
   Target,
+  Trophy,
   X,
 } from "lucide-react";
 import { approaches, scenarios } from "../data/comparisons";
@@ -35,20 +44,46 @@ const decisiveAnswer = [
   "La macchina; tu devi ricostruirlo.",
 ];
 
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 type ModelComparisonProps = {
   initialScenarioId?: string | null;
   onScenarioOpened?: () => void;
+  onOpenQuiz?: () => void;
 };
 
-export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelComparisonProps) {
+export function ModelComparison({
+  initialScenarioId,
+  onScenarioOpened,
+  onOpenQuiz,
+}: ModelComparisonProps) {
+  const [storedScenarioId, setStoredScenarioId] = useStored<string | null>(
+    STORAGE_KEYS.labScenario,
+    null,
+  );
   const [scenarioIndex, setScenarioIndex] = useState(() => {
-    if (!initialScenarioId) return 0;
-    const found = scenarios.findIndex((item) => item.id === initialScenarioId);
-    return found >= 0 ? found : 0;
+    if (initialScenarioId) {
+      const found = scenarios.findIndex((item) => item.id === initialScenarioId);
+      if (found >= 0) return found;
+    }
+    if (storedScenarioId) {
+      const found = scenarios.findIndex((item) => item.id === storedScenarioId);
+      if (found >= 0) return found;
+    }
+    return 0;
   });
   const [stage, setStage] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const [focus, setFocus] = useState<number | null>(null);
+  const [navNote, setNavNote] = useState("");
+  const briefRef = useRef<HTMLElement | null>(null);
+  const matrixRef = useRef<HTMLDetailsElement | null>(null);
   const [storedWorks, setStoredWorks] = useStored<LabWorksMap>(STORAGE_KEYS.labWorks, {});
   // I dati in localStorage possono venire da versioni precedenti, backup o
   // scritture manuali: li normalizziamo sempre prima di leggerli o modificarli.
@@ -67,6 +102,23 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
     [setStoredWorks],
   );
 
+  const scrollToBrief = useCallback(() => {
+    briefRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
+  }, []);
+
+  const openMatrix = useCallback(() => {
+    const matrix = matrixRef.current;
+    if (!matrix) return;
+    matrix.open = true;
+    matrix.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
+  }, []);
+
   useEffect(() => {
     if (!initialScenarioId) return;
     const found = scenarios.findIndex((item) => item.id === initialScenarioId);
@@ -74,9 +126,13 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
       setScenarioIndex(found);
       setStage(0);
       setShowAll(false);
+      setStoredScenarioId(scenarios[found].id);
+      setNavNote(`Scenario aperto: ${scenarios[found].name}.`);
+      // Il brief è già montato e la sua posizione è stabile: lo portiamo in vista.
+      scrollToBrief();
     }
     onScenarioOpened?.();
-  }, [initialScenarioId, onScenarioOpened]);
+  }, [initialScenarioId, onScenarioOpened, scrollToBrief, setStoredScenarioId]);
 
   const scenario = scenarios[scenarioIndex];
   const work = works[scenario.id] || emptyWork();
@@ -100,12 +156,45 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
   const completed = scenarios.filter((s) => works[s.id]?.submitted.every(Boolean)).length;
   const overallPct = Math.round((completed / scenarios.length) * 100);
   const scenarioPct = Math.round((answered / totalQuestions) * 100);
+  const allScenariosDone = completed === scenarios.length;
 
-  const switchScenario = (i: number) => {
-    setScenarioIndex(i);
-    setStage(0);
-    setShowAll(false);
-  };
+  const labTotals = useMemo(
+    () =>
+      scenarios.reduce(
+        (acc, s) => {
+          const w = works[s.id];
+          if (!w) return acc;
+          s.questions.forEach((q, qi) => {
+            if (w.submitted[qi]) {
+              acc.answered += 1;
+              if (w.choices[qi] === q.correct) acc.correct += 1;
+            }
+          });
+          return acc;
+        },
+        { answered: 0, correct: 0 },
+      ),
+    [works],
+  );
+
+  const selectScenario = useCallback(
+    (i: number, shouldScroll = false) => {
+      const next = scenarios[i];
+      if (!next) return;
+      setScenarioIndex(i);
+      setStage(0);
+      setShowAll(false);
+      setStoredScenarioId(next.id);
+      setNavNote(`Scenario: ${next.name}. ${next.title}`);
+      if (shouldScroll) requestAnimationFrame(() => scrollToBrief());
+    },
+    [scrollToBrief, setStoredScenarioId],
+  );
+
+  const goStage = useCallback((i: number) => {
+    setStage(i);
+    setNavNote(`Tappa ${i + 1} di 3: ${stages[i]}`);
+  }, []);
 
   const resetScenario = () => {
     setWorks((prev) => {
@@ -119,6 +208,9 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
 
   return (
     <div className="comparison-lab">
+      <p className="sr-only" role="status" aria-live="polite">
+        {navNote}
+      </p>
       <div className="compare-intro">
         <div className="compare-intro-copy">
           <div className="eyebrow">STESSO COMPITO. DIVERSA RESPONSABILITÀ.</div>
@@ -158,7 +250,7 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
                 key={s.id}
                 className={scenarioIndex === i ? "selected" : ""}
                 aria-pressed={scenarioIndex === i}
-                onClick={() => switchScenario(i)}
+                onClick={() => selectScenario(i, true)}
               >
                 <span className="subject-num" aria-hidden="true">
                   {String(i + 1).padStart(2, "0")}
@@ -177,7 +269,7 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
         </div>
       </div>
 
-      <section className="scenario-brief" aria-label="Il compito comune">
+      <section className="scenario-brief" ref={briefRef} aria-label="Il compito comune">
         <div className="brief-head">
           <span className="eyebrow">{scenario.subject}</span>
           <span className="brief-index" aria-hidden="true">
@@ -240,7 +332,7 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
                     key={s}
                     className={stage === i ? "selected" : stage > i ? "visited" : ""}
                     aria-pressed={stage === i}
-                    onClick={() => setStage(i)}
+                    onClick={() => goStage(i)}
                   >
                     <span>{i + 1}</span>
                     {s}
@@ -251,14 +343,14 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
                 <button
                   aria-label="Tappa precedente"
                   disabled={stage === 0}
-                  onClick={() => setStage(stage - 1)}
+                  onClick={() => goStage(stage - 1)}
                 >
                   <ChevronLeft size={17} />
                 </button>
                 <button
                   aria-label="Tappa successiva"
                   disabled={stage === stages.length - 1}
-                  onClick={() => setStage(stage + 1)}
+                  onClick={() => goStage(stage + 1)}
                 >
                   <ChevronRight size={17} />
                 </button>
@@ -325,7 +417,7 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
         d’uso, non punteggi o risultati sperimentali.
       </div>
 
-      <details className="comparison-matrix">
+      <details className="comparison-matrix" ref={matrixRef}>
         <summary>
           <span className="matrix-summary-title">
             <LayersIcon /> Vantaggi, limiti e contesti d’uso
@@ -523,13 +615,44 @@ export function ModelComparison({ initialScenarioId, onScenarioOpened }: ModelCo
           </p>
           <button
             className="activity-next"
-            onClick={() => switchScenario(nextScenarioIndex)}
+            onClick={() => selectScenario(nextScenarioIndex, true)}
           >
             Passa a {scenarios[nextScenarioIndex].name.toLowerCase()}
             <ArrowRight size={16} />
           </button>
         </div>
       </section>
+
+      {allScenariosDone && (
+        <section className="lab-milestone" aria-label="Traguardo del laboratorio">
+          <span className="milestone-icon" aria-hidden="true">
+            <Trophy size={27} />
+          </span>
+          <div className="milestone-copy">
+            <span className="eyebrow">
+              PERCORSO COMPLETO · {scenarios.length}/{scenarios.length} MATERIE
+            </span>
+            <h3>Hai attraversato tutte le strade.</h3>
+            <p>
+              Hai confrontato i tre approcci in tutte le materie e completato le attività guidate:{" "}
+              <strong>
+                {labTotals.correct}/{labTotals.answered} risposte corrette
+              </strong>
+              . Ora metti alla prova il quadro generale con l’autoverifica da 10 domande.
+            </p>
+          </div>
+          <div className="milestone-actions">
+            {onOpenQuiz && (
+              <button type="button" className="primary" onClick={onOpenQuiz}>
+                Vai all’autoverifica <ArrowRight size={17} />
+              </button>
+            )}
+            <button type="button" className="text-button" onClick={openMatrix}>
+              Rivedi la tabella di confronto
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

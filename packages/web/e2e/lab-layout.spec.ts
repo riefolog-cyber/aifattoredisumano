@@ -110,4 +110,60 @@ test.describe("Regressione layout Laboratorio", () => {
       question.locator(".guided-feedback.is-correct, .guided-feedback.is-review"),
     ).toHaveCount(1);
   });
+
+  test("traguardo a 12/12: mostra il riepilogo e porta all'autoverifica", async ({ page }) => {
+    const ids = [
+      "math",
+      "law",
+      "science",
+      "history",
+      "physics",
+      "geography",
+      "civics",
+      "italian",
+      "religion",
+      "everyday-math",
+      "english",
+      "art",
+    ];
+    await page.addInitScript((list) => {
+      localStorage.setItem("fd-theme", JSON.stringify("dark"));
+      const works = Object.fromEntries(
+        list.map((id) => [id, { choices: [0, 0], submitted: [true, true] }]),
+      );
+      localStorage.setItem("fd-lab-works", JSON.stringify(works));
+    }, ids);
+
+    await page.goto("/#/laboratorio");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    await expect(page.locator(".compare-counter")).toContainText("12/12");
+    const milestone = page.locator(".lab-milestone");
+    await expect(milestone).toBeVisible();
+    await expect(milestone.getByRole("heading", { level: 3 })).toContainText(
+      "Hai attraversato tutte le strade.",
+    );
+
+    await milestone.getByRole("button", { name: /Vai all.autoverifica/ }).click();
+    await expect(page.locator(".quiz-panel")).toBeVisible();
+  });
+
+  test("lo scenario scelto resta dopo il ricaricamento", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(() => localStorage.setItem("fd-theme", JSON.stringify("dark")));
+    await page.goto("/#/laboratorio");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    await page.locator(".subject-grid button").nth(1).click();
+    await expect(page.locator(".scenario-brief h3")).toHaveText(
+      "Un sospetto non è una colpa provata.",
+    );
+
+    await page.reload();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator(".scenario-brief h3")).toHaveText(
+      "Un sospetto non è una colpa provata.",
+    );
+    await expect(page.locator(".subject-grid button.selected strong")).toHaveText("Diritto");
+  });
 });

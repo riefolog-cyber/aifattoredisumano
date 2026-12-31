@@ -15,7 +15,7 @@ Monorepo snello con un unico pacchetto attivo in `packages/web` (React 19, Vite 
 
 ## Il Laboratorio
 
-Due modalità nella stessa scheda: **Confronto dei modelli** (12 scenari disciplinari, tre approcci — autonomo, socratico, oracolo — con tappe sincronizzate, filtro per approccio, sintesi tabellare e attività guidata con feedback e progresso salvato in `localStorage`) e **Autoverifica** (10 domande estratte per seme, ripasso mirato per aree, ritratto radar ed esportazione dell’esito). I progressi del laboratorio sono normalizzati con `sanitizeLabWorks` e inclusi nei backup JSON e nel diario Markdown.
+Due modalità nella stessa scheda: **Confronto dei modelli** (12 scenari disciplinari, tre approcci — autonomo, socratico, oracolo — con tappe sincronizzate, filtro per approccio, sintesi tabellare e attività guidata con feedback e progresso salvato in `localStorage`) e **Autoverifica** (10 domande estratte per seme, ripasso mirato per aree, ritratto radar ed esportazione dell’esito). La materia selezionata viene ricordata al ritorno, il cambio scenario porta al compito e annuncia il cambiamento alle tecnologie assistive; completando tutti i 12 scenari appare un traguardo con punteggio aggregato e collegamento all’Autoverifica. I progressi del laboratorio sono normalizzati con `sanitizeLabWorks` e inclusi nei backup JSON e nel diario Markdown.
 
 ## Comandi
 

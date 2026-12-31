@@ -216,7 +216,11 @@ export function LabSection({
             </p>
           }
         >
-          <ModelComparison initialScenarioId={initialScenarioId} onScenarioOpened={onScenarioOpened} />
+          <ModelComparison
+            initialScenarioId={initialScenarioId}
+            onScenarioOpened={onScenarioOpened}
+            onOpenQuiz={() => onLabViewChange("quiz")}
+          />
         </Suspense>
       ) : (
         <section className="quiz-panel">

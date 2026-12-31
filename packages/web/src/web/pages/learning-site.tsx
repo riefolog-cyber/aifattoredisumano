@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import content from "../data/documents.json";
-import { scenarios as comparisonScenarios } from "../data/comparisons";
+import { scenarioMeta } from "../data/scenario-meta";
 import { ScrollTop } from "../components/scroll-top";
 import { SearchDialog } from "../components/search-dialog";
 import { SiteFooter } from "../components/site-footer";
@@ -217,7 +217,7 @@ export default function LearningSite() {
       searchAll({
         documents: searchableDocuments,
         glossary: content.glossary,
-        scenarios: comparisonScenarios,
+        scenarios: scenarioMeta,
         query: deferredQuery,
         scope: searchScope,
       }),
@@ -304,7 +304,7 @@ export default function LearningSite() {
       completed,
       bestScore,
       labWorks,
-      scenarios: comparisonScenarios,
+      scenarios: scenarioMeta,
     });
     downloadText("il-fattore-umano-diario-percorso.md", markdown, "text/markdown;charset=utf-8");
     return "Diario del percorso esportato in Markdown.";

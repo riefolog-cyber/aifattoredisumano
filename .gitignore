@@ -32,3 +32,4 @@ Thumbs.db
 # Playwright
 packages/web/test-results/
 packages/web/playwright-report/
+packages/web/visual-screenshots/

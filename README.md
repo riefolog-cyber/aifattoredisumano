@@ -10,7 +10,7 @@ Monorepo snello con un unico pacchetto attivo in `packages/web` (React 19, Vite 
 - `packages/web/src/web/components/model-comparison.css` — stile dedicato del Laboratorio di confronto (tre approcci, tappe sincronizzate, attività guidata)
 - `packages/web/src/web/sections/` — sezioni principali del percorso (caricamento lazy per le viste secondarie)
 - `packages/web/src/web/components/` — componenti riutilizzabili, mappe, diagrammi interattivi e laboratorio di confronto
-- `packages/web/src/web/data/` — documenti originali, quiz, glossario e scenari di confronto
+- `packages/web/src/web/data/` — documenti originali, quiz, glossario e scenari di confronto. Gli scenari sono divisi in `scenario-meta.ts` (campi leggeri per ricerca, diario e selettore, nel chunk iniziale) e `scenario-content.ts` (percorsi ed esercizi, nel chunk lazy del Laboratorio), composti da `comparisons.ts`
 - `packages/web/public/` — manifest PWA, service worker, icone, file `.docx` originali e mappa DigiMap autonoma
 
 ## Il Laboratorio
@@ -26,4 +26,4 @@ Due modalità nella stessa scheda: **Confronto dei modelli** (12 scenari discipl
 - `bun run lint` — analisi statica con `oxlint`
 - `bun run typecheck` — verifica TypeScript (`tsc --noEmit`)
 - `bun run test` — test unitari con Vitest
-- `bun run test:e2e` — test end-to-end e audit WCAG 2.1 AA con Playwright + axe-core
+- `bun run test:e2e` — test end-to-end e audit WCAG 2.1 AA con Playwright + axe-core; `lab-layout.spec.ts` verifica la disposizione a tre colonne/impilata del Laboratorio e salva screenshot di regressione in `packages/web/visual-screenshots/` (caricati come artefatto dalla CI)

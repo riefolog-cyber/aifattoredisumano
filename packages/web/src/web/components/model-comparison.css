@@ -690,6 +690,10 @@
     transition: border-color var(--dur-fast) var(--ease);
   }
 
+  .path-stage.is-stage-hidden {
+    display: none;
+  }
+
   .path-stage:nth-child(2) {
     animation-delay: 0.07s;
   }

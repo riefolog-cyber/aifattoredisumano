@@ -10,6 +10,9 @@ import "@fontsource/poppins/latin-600.css";
 import "@fontsource/poppins/latin-700.css";
 import "./site.css";
 import App from "./app";
+import { installPrintDetails } from "./lib/print";
+
+installPrintDetails();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

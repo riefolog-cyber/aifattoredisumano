@@ -381,25 +381,29 @@ export function ModelComparison({
                   </div>
                   <p className="approach-role">{a.role}</p>
                   <div className="path-stages">
-                    {scenario.paths[i].map(
-                      (item, j) =>
-                        (showAll || stage === j) && (
-                          <section className="path-stage" key={item.title}>
-                            <span className="label path-stage-label">
-                              <span className="stage-dot" aria-hidden="true">
-                                {j + 1}
-                              </span>
-                              TAPPA {j + 1} · {stages[j].toUpperCase()}
+                    {scenario.paths[i].map((item, j) => {
+                      const stageVisible = showAll || stage === j;
+                      return (
+                        <section
+                          className={"path-stage" + (stageVisible ? "" : " is-stage-hidden")}
+                          key={item.title}
+                          aria-hidden={!stageVisible || undefined}
+                        >
+                          <span className="label path-stage-label">
+                            <span className="stage-dot" aria-hidden="true">
+                              {j + 1}
                             </span>
-                            <h4>{item.title}</h4>
-                            <p>{item.text}</p>
-                            <div className="student-action">
-                              <ArrowRight size={14} />
-                              <span>{item.action}</span>
-                            </div>
-                          </section>
-                        ),
-                    )}
+                            TAPPA {j + 1} · {stages[j].toUpperCase()}
+                          </span>
+                          <h4>{item.title}</h4>
+                          <p>{item.text}</p>
+                          <div className="student-action">
+                            <ArrowRight size={14} />
+                            <span>{item.action}</span>
+                          </div>
+                        </section>
+                      );
+                    })}
                   </div>
                   <div className="approach-bottom">
                     <span className="label">CHI FA IL PASSO DECISIVO?</span>

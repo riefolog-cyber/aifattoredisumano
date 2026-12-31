@@ -40,7 +40,7 @@ CSS modulare organizzato con `@layer base, layout, components, sections, utiliti
 - `sections.css` — quiz e ritratto radar, glossario, pagina docenti, rubrica e fonti
 - `components/model-comparison.css` — Laboratorio: selettore scenari a card (scroll orizzontale su mobile), brief, deck di controllo sticky, griglia 3 colonne degli approcci con rail cromatici, matrice, attività guidata con stati e progress
 - `projection.css` — modalità proiezione LIM per capitoli e glossario
-- `print.css` — copertine di stampa, poster delle tappe, scheda studente e scheda d'aula
+- `print.css` — copertine di stampa, poster delle tappe, scheda studente e scheda d'aula; la stampa di quiz e Laboratorio forza la palette chiara, espande tutte le tappe e i `<details>` (anche via `lib/print.ts` con `beforeprint`) e nasconde i controlli interattivi
 
 ## Laboratorio di confronto
 

@@ -135,5 +135,153 @@
       font-size: 12px;
       color: #444;
     }
+
+    /* ===== Laboratorio e autoverifica: stampa pulita su carta ===== */
+    .lab-tabs,
+    .subject-index,
+    .comparison-controls,
+    .stage-navigation,
+    .lab-overall-track,
+    .activity-progress,
+    .quiz-progress,
+    .activity-check,
+    .activity-retry,
+    .activity-reset,
+    .activity-next,
+    .quiz-actions,
+    .quiz-result-actions,
+    .passage-link,
+    .matrix-summary-hint,
+    .matrix-chevron,
+    .comparison-caption {
+      display: none !important;
+    }
+
+    .comparison-lab,
+    .quiz-panel,
+    .quiz-result {
+      max-width: none !important;
+      width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      background: #fff !important;
+    }
+
+    .quiz-panel::before,
+    .approach-column::before,
+    .lab-milestone::before {
+      display: none !important;
+    }
+
+    .approach-columns,
+    .approach-columns.focused,
+    .guided-questions {
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+
+    .approach-column,
+    .guided-question,
+    .quiz-portrait,
+    .quiz-areas,
+    .results-review details,
+    .activity-complete,
+    .lab-milestone,
+    .comparison-matrix,
+    .scenario-brief,
+    .path-stage {
+      break-inside: avoid-page;
+      box-shadow: none !important;
+    }
+
+    /* Nel Laboratorio tutte le tappe (anche quelle nascoste a schermo) */
+    .path-stage.is-stage-hidden {
+      display: grid !important;
+    }
+
+    /* Quiz: espandi le revisione e la matrice anche se i <details> sono chiusi */
+    .results-review details:not([open]) > *:not(summary),
+    .comparison-matrix:not([open]) > *:not(summary) {
+      display: block !important;
+    }
+
+    /* Chromium recenti nascondono il contenuto dei details con ::details-content */
+    details::details-content {
+      content-visibility: visible !important;
+    }
+
+    .matrix-scroll {
+      overflow: visible !important;
+      border: 0 !important;
+    }
+
+    .matrix-scroll table {
+      min-width: 0 !important;
+      font-size: 10.5pt;
+    }
+
+    .quiz-result > h2 {
+      font-size: 46pt !important;
+      color: #3f5c04 !important;
+    }
+
+    .quiz-result > h2 span {
+      color: #555 !important;
+    }
+
+    .quiz-portrait {
+      grid-template-columns: 220px 1fr !important;
+    }
+  }
+}
+
+/* I token dei colori sono definiti in un livello non layered: per il print
+   serve una riscrittura alla stessa priorità, ma successiva nel file.
+   Si forza la palette chiara "Carta da Edizione" anche se il sito è in tema
+   scuro, così il testo resta scuro sulla carta e non si sprecano sfondi. */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-elevated: #ffffff;
+    --surface-subtle: #f2f2ec;
+    --surface-glass: #ffffff;
+    --surface-gradient: #ffffff;
+    --ink: #16211d;
+    --ink-soft: #28352f;
+    --ink-muted: #4d5a54;
+    --line: #cfccbd;
+    --line-strong: #9aa094;
+    --accent: #3f5c04;
+    --accent-hover: #334b03;
+    --accent-ink: #ffffff;
+    --accent-soft: rgba(63, 92, 4, 0.1);
+    --accent-border: rgba(63, 92, 4, 0.42);
+    --tone-autonomous: #0f5f7a;
+    --tone-autonomous-soft: rgba(15, 95, 122, 0.1);
+    --tone-socratic: #3e5e04;
+    --tone-socratic-soft: rgba(62, 94, 4, 0.1);
+    --tone-oracle: #8a5108;
+    --tone-oracle-soft: rgba(138, 81, 8, 0.12);
+    --danger: #9e2a1f;
+    --danger-soft: rgba(158, 42, 31, 0.1);
+    --success: #3e5e04;
+    --shadow-sm: 0 0 0 transparent;
+    --shadow-md: 0 0 0 transparent;
+    --shadow-lg: 0 0 0 transparent;
+    --shadow-card: 0 0 0 transparent;
+    --shadow-lift: 0 0 0 transparent;
+    --glow-accent: 0 0 0 transparent;
+    --glow-autonomous: 0 0 0 transparent;
+    --glow-socratic: 0 0 0 transparent;
+    --glow-oracle: 0 0 0 transparent;
+  }
+
+  body::before,
+  body::after {
+    display: none !important;
   }
 }
